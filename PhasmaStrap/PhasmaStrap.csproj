@@ -1,0 +1,177 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>True</UseWindowsForms>
+    <ApplicationIcon>PhasmaStrap.ico</ApplicationIcon>
+    <Version>2.23.2</Version>
+    <FileVersion>2.23.2</FileVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>PhasmaStrap</Product>
+    <AssemblyTitle>PhasmaStrap, a launcher and settings manager for Roblox</AssemblyTitle>
+    <Description>Installs, updates and launches Roblox with your own settings, mods and FastFlags.</Description>
+    <Authors>lacedsc3ne</Authors>
+    <Company>lacedsc3ne</Company>
+    <Copyright>Copyright (c) 2026 lacedsc3ne. Based on Bloxstrap, MIT licence.</Copyright>
+    <RepositoryUrl>https://github.com/lacedsc3ne/PhasmaStrap</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="PhasmaStrap.ico" />
+    <Resource Include="Resources\PhasmaStrapLogo.png" />
+    <Resource Include="Resources\PhasmaStrapLogoLight.png" />
+    <Resource Include="Resources\RiShadeSample.png" />
+    <Resource Include="Resources\Fonts\NotoSansThai-VariableFont_wdth,wght.ttf" />
+    <Resource Include="Resources\Fonts\Rubik-VariableFont_wght.ttf" />
+    <Resource Include="Resources\Fonts\DMSans-Regular.ttf" />
+    <Resource Include="Resources\Fonts\DMSans-Medium.ttf" />
+    <Resource Include="Resources\Fonts\DMSans-Bold.ttf" />
+    <Resource Include="Resources\Fonts\JetBrainsMono-Regular.ttf" />
+    <Resource Include="Resources\Fonts\JetBrainsMono-Medium.ttf" />
+    <Resource Include="Resources\Fonts\ZillaSlab-Medium.ttf" />
+    <Resource Include="Resources\Fonts\ZillaSlab-SemiBold.ttf" />
+    <Resource Include="Resources\Fonts\ZillaSlab-Bold.ttf" />
+    <Resource Include="Resources\Fonts\Sora-SemiBold.ttf" />
+    <Resource Include="Resources\Fonts\Sora-Bold.ttf" />
+    <Resource Include="Resources\Fonts\IBMPlexSans-Regular.ttf" />
+    <Resource Include="Resources\Fonts\IBMPlexSans-Medium.ttf" />
+    <Resource Include="Resources\Fonts\IBMPlexSans-SemiBold.ttf" />
+    <Resource Include="Resources\Fonts\IBMPlexSans-Bold.ttf" />
+    <Resource Include="Resources\Fonts\chakra-petch-latin-500-normal.ttf" />
+    <Resource Include="Resources\Fonts\chakra-petch-latin-600-normal.ttf" />
+    <Resource Include="Resources\Fonts\chakra-petch-latin-700-normal.ttf" />
+    <Resource Include="Resources\Fonts\geist-sans-latin-400-normal.ttf" />
+    <Resource Include="Resources\Fonts\geist-sans-latin-500-normal.ttf" />
+    <Resource Include="Resources\Fonts\geist-sans-latin-600-normal.ttf" />
+    <Resource Include="Resources\Fonts\geist-sans-latin-700-normal.ttf" />
+    <Resource Include="Resources\Fonts\IBMPlexMono-Regular.ttf" />
+    <Resource Include="Resources\Fonts\IBMPlexMono-Medium.ttf" />
+    <Resource Include="Resources\Fonts\IBMPlexMono-SemiBold.ttf" />
+    <Resource Include="Resources\Fonts\InstrumentSans-Regular.ttf" />
+    <Resource Include="Resources\Fonts\InstrumentSans-Medium.ttf" />
+    <Resource Include="Resources\Fonts\InstrumentSans-SemiBold.ttf" />
+    <Resource Include="Resources\Fonts\InstrumentSans-Bold.ttf" />
+    <Resource Include="Resources\Fonts\SplineSansMono-Regular.ttf" />
+    <Resource Include="Resources\Fonts\SplineSansMono-Medium.ttf" />
+    <Resource Include="Resources\Fonts\SplineSansMono-SemiBold.ttf" />
+    <Resource Include="Resources\BootstrapperStyles\ByfronDialog\ByfronLogoDark.jpg" />
+    <Resource Include="Resources\BootstrapperStyles\ByfronDialog\ByfronLogoLight.jpg" />
+    <Resource Include="Resources\BootstrapperStyles\ByfronDialog\Matt.png" />
+    <Resource Include="Resources\MessageBox\Error.png" />
+    <Resource Include="Resources\MessageBox\Information.png" />
+    <Resource Include="Resources\MessageBox\Question.png" />
+    <Resource Include="Resources\MessageBox\Warning.png" />
+    <EmbeddedResource Include="UI\Style\Editor-Theme-Dark.xshd" />
+    <EmbeddedResource Include="UI\Style\Editor-Theme-Light.xshd" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\CustomBootstrapperSchema.json" />
+    <EmbeddedResource Include="Resources\Changelog.md" />
+    <EmbeddedResource Include="Resources\CustomBootstrapperTemplate_Blank.xml" />
+    <EmbeddedResource Include="Resources\CustomBootstrapperTemplate_Simple.xml" />
+    <EmbeddedResource Include="Resources\PhasmaStrapStudio.luau" />
+    <EmbeddedResource Include="Resources\Icon2008.ico" />
+    <EmbeddedResource Include="Resources\Icon2011.ico" />
+    <EmbeddedResource Include="Resources\Icon2017.ico" />
+    <EmbeddedResource Include="Resources\Icon2019.ico" />
+    <EmbeddedResource Include="Resources\Icon2022.ico" />
+    <EmbeddedResource Include="Resources\IconPhasmaStrap.ico" />
+    <EmbeddedResource Include="Resources\IconEarly2015.ico" />
+    <EmbeddedResource Include="Resources\IconLate2015.ico" />
+    <EmbeddedResource Include="Resources\Mods\Cursor\From2006\ArrowCursor.png" />
+    <EmbeddedResource Include="Resources\Mods\Cursor\From2006\ArrowFarCursor.png" />
+    <EmbeddedResource Include="Resources\Mods\Cursor\From2013\ArrowCursor.png" />
+    <EmbeddedResource Include="Resources\Mods\Cursor\From2013\ArrowFarCursor.png" />
+    <EmbeddedResource Include="Resources\Mods\Sounds\OldGetUp.mp3" />
+    <EmbeddedResource Include="Resources\Mods\Sounds\OldJump.mp3" />
+    <EmbeddedResource Include="Resources\Mods\Sounds\OldWalk.mp3" />
+    <EmbeddedResource Include="Resources\Mods\Sounds\Empty.mp3" />
+    <EmbeddedResource Include="Resources\Mods\OldAvatarBackground.rbxl" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AvalonEdit" Version="6.3.0.90" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="DiscordRichPresence" Version="1.2.1.24" />
+    <PackageReference Include="Markdig" Version="1.1.3" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2478.35" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.183">
+
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="securifybv.ShellLink" Version="0.1.0" />
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
+    <PackageReference Include="System.Management" Version="6.0.0" />
+    <PackageReference Include="System.Resources.ResourceManager" Version="4.3.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="XamlAnimatedGif" Version="2.3.0" />
+
+    <PackageReference Include="Vortice.Direct3D11" Version="2.1.0" />
+    <PackageReference Include="Vortice.DXGI" Version="2.1.0" />
+    <PackageReference Include="Vortice.DirectComposition" Version="2.1.0" />
+    <PackageReference Include="Vortice.D3DCompiler" Version="2.1.0" />
+    <PackageReference Include="Vortice.Mathematics" Version="1.4.25" />
+
+    <PackageReference Include="Vortice.MediaFoundation" Version="2.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\wpfui\src\Wpf.Ui\Wpf.Ui.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="PhasmaStrap.Models.Attributes.BuildMetadataAttribute">
+      <_Parameter1>$([System.DateTime]::UtcNow.ToString("s"))Z</_Parameter1>
+      <_Parameter2>$(COMPUTERNAME)\$(USERNAME)</_Parameter2>
+      <_Parameter3>$(CommitHash)</_Parameter3>
+      <_Parameter4>$(CommitRef)</_Parameter4>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="NativeMethods.txt" />
+
+    <CompilerVisibleProperty Include="CsWin32InputMetadataPaths" />
+    <CompilerVisibleProperty Include="CsWin32InputDocPaths" />
+  </ItemGroup>
+
+  <Target Name="AssembleCsWin32InputPaths" BeforeTargets="GenerateMSBuildEditorConfigFileCore">
+
+    <PropertyGroup>
+      <CsWin32InputMetadataPaths>@(ProjectionMetadataWinmd->'%(FullPath)','|')</CsWin32InputMetadataPaths>
+      <CsWin32InputDocPaths>@(ProjectionDocs->'%(FullPath)','|')</CsWin32InputDocPaths>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="FixMds" BeforeTargets="CoreCompile" Condition="'@(ProjectionMetadataWinmd)'==''">
+    <ItemGroup>
+      <ProjectionMetadataWinmd Include="$(UserProfile)\.nuget\packages\microsoft.windows.sdk.win32metadata\61.0.15-preview\Windows.Win32.winmd" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <Compile Update="Resources\Strings.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Strings.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\Strings.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Strings.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <Target Name="CheckDeadSettings" AfterTargets="Build" Condition="'$(RunSettingsAudit)' == 'true'">
+    <Exec Command="python &quot;$(MSBuildThisFileDirectory)..	ools\check_dead_settings.py&quot;" />
+  </Target>
+</Project>

@@ -1,0 +1,153 @@
+﻿using System.Web;
+using System.Windows;
+using System.Windows.Input;
+using PhasmaStrap.AppData;
+using PhasmaStrap.Models.APIs;
+using CommunityToolkit.Mvvm.Input;
+
+namespace PhasmaStrap.Models.Entities
+{
+    public class ActivityData
+    {
+        private long _universeId = 0;
+
+        public ActivityData? RootActivity;
+
+        public long UniverseId
+        {
+            get => _universeId;
+            set => _universeId = value;
+        }
+
+        public long PlaceId { get; set; } = 0;
+
+        public string JobId { get; set; } = string.Empty;
+
+        public string AccessCode { get; set; } = string.Empty;
+
+        public long UserId { get; set; } = 0;
+
+        public string MachineAddress { get; set; } = string.Empty;
+
+        public bool MachineAddressValid => !string.IsNullOrEmpty(MachineAddress) && !MachineAddress.StartsWith("10.");
+
+        public bool IsTeleport { get; set; } = false;
+
+        public ServerType ServerType { get; set; } = ServerType.Public;
+
+        public DateTime TimeJoined { get; set; }
+
+        public DateTime? ServerStartedUtc { get; set; }
+
+        public string ServerUptimeText
+        {
+            get
+            {
+                if (ServerStartedUtc is not DateTime started)
+                    return "";
+
+                TimeSpan up = DateTime.UtcNow - started;
+
+                if (up < TimeSpan.Zero)
+                    return "";
+
+                return up.TotalDays >= 1 ? $"{(int)up.TotalDays}d {up.Hours}h"
+                    : up.TotalHours >= 1 ? $"{(int)up.TotalHours}h {up.Minutes}m"
+                    : $"{Math.Max(1, (int)up.TotalMinutes)}m";
+            }
+        }
+
+        public DateTime? TimeLeft { get; set; }
+
+        public string RPCLaunchData { get; set; } = string.Empty;
+
+        public UniverseDetails? UniverseDetails { get; set; }
+
+        public string GameHistoryDescription
+        {
+            get
+            {
+                string desc = string.Format(
+                    "{0} • {1} {2} {3}",
+                    UniverseDetails?.Data.Creator.Name,
+                    TimeJoined.ToString("t"),
+                    Locale.CurrentCulture.Name.StartsWith("ja") ? '~' : '-',
+                    TimeLeft?.ToString("t")
+                );
+
+                if (ServerType != ServerType.Public)
+                    desc += " • " + ServerType.ToTranslatedString();
+
+                return desc;
+            }
+        }
+
+        public ICommand RejoinServerCommand => new RelayCommand(RejoinServer);
+
+        private SemaphoreSlim serverQuerySemaphore = new(1, 1);
+
+        public string GetInviteDeeplink(bool launchData = true)
+        {
+            return PhasmaStrap.Utility.RobloxLaunch.DeepLink(
+                PlaceId,
+                jobId: JobId,
+                accessCode: ServerType == ServerType.Private ? AccessCode : null,
+                launchData: launchData ? RPCLaunchData : null);
+        }
+
+        public async Task<string?> QueryServerLocation()
+        {
+            const string LOG_IDENT = "ActivityData::QueryServerLocation";
+
+            if (!MachineAddressValid)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Skipped, the server address is not usable ({MachineAddress})");
+                return null;
+            }
+
+            await serverQuerySemaphore.WaitAsync();
+
+            if (GlobalCache.ServerLocation.TryGetValue(MachineAddress, out string? location))
+            {
+                serverQuerySemaphore.Release();
+                return location;
+            }
+
+            try
+            {
+                var ipInfo = await Http.GetJson<IPInfoResponse>($"https://ipinfo.io/{MachineAddress}/json");
+
+                if (string.IsNullOrEmpty(ipInfo.City))
+                    throw new InvalidHTTPResponseException("Reported city was blank");
+
+                if (ipInfo.City == ipInfo.Region)
+                    location = $"{ipInfo.Region}, {ipInfo.Country}";
+                else
+                    location = $"{ipInfo.City}, {ipInfo.Region}, {ipInfo.Country}";
+
+                GlobalCache.ServerLocation[MachineAddress] = location;
+                serverQuerySemaphore.Release();
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Failed to get server location for {MachineAddress}");
+                App.Logger.WriteException(LOG_IDENT, ex);
+
+                serverQuerySemaphore.Release();
+            }
+
+            return location;
+        }
+
+        public override string ToString() => $"{PlaceId}/{JobId}";
+
+        private void RejoinServer()
+        {
+            string uri = GetInviteDeeplink(false);
+
+            App.Logger.WriteLine("ActivityData::RejoinServer", $"Rejoining {PlaceId}/{JobId} through PhasmaStrap");
+
+            PhasmaStrap.Utility.RobloxLaunch.Launch(uri);
+        }
+    }
+}

@@ -1,0 +1,190 @@
+<ui:UiPage x:Class="PhasmaStrap.UI.Elements.Settings.Pages.ExtensionsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:controls="clr-namespace:PhasmaStrap.UI.Elements.Controls"
+      xmlns:resources="clr-namespace:PhasmaStrap.Resources"
+      xmlns:phui="clr-namespace:PhasmaStrap.UI"
+      mc:Ignorable="d"
+      Title="ExtensionsPage"
+      Scrollable="True">
+    <ui:UiPage.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+
+        <Style x:Key="WhenNotInstalled" TargetType="{x:Type Border}" BasedOn="{StaticResource PhasmaTagNeutral}">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsInstalled}" Value="False">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </ui:UiPage.Resources>
+
+    <StackPanel Margin="0,0,14,14">
+        <controls:PageHeader Eyebrow="Settings, Launching" Title="Extensions" Subtitle="Rojo, plus other tools to launch alongside Roblox." />
+
+        <Border Margin="0,0,0,12" Padding="0" Style="{DynamicResource PhasmaCard}" DataContext="{Binding Rojo}">
+            <StackPanel>
+                <Grid Margin="20,20,20,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="56" Height="56" Margin="0,0,16,0" VerticalAlignment="Top" phui:RoundedCorners.Size="{DynamicResource PhasmaCutSizeSmall}" Background="{Binding TileBrush, Mode=OneTime}">
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="{DynamicResource PhasmaHeadingFont}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{Binding Initials, Mode=OneTime}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontFamily="{DynamicResource PhasmaHeadingFont}" FontSize="18" FontWeight="SemiBold"
+                                   Text="{Binding Source={x:Static resources:Strings.Menu_Extensions_Rojo}, Converter={StaticResource PhasmaUpper}}" />
+                        <TextBlock Margin="0,2,0,0" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                   Text="Syncs files into Roblox Studio. PhasmaStrap downloads and manages Rojo itself." />
+                        <TextBlock Margin="0,8,0,0" FontFamily="{DynamicResource PhasmaLabelFont}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                            <Run Text="{Binding VersionText, Mode=OneWay}" />
+                            <Run Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text=", project " />
+                            <Run Text="{Binding ProjectPathText, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                    <Border Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Top" Style="{DynamicResource PhasmaTagGood}" Visibility="{Binding IsServing, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="5" Height="5" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{DynamicResource PhasmaGoodBrush}" />
+                            <TextBlock Text="Serving" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Padding="20,12,20,12" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PhasmaStrokeBrush}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <WrapPanel>
+                            <Button Margin="0,0,8,0" Style="{DynamicResource PhasmaGhostButton}" IsEnabled="{Binding CanInstallOrUpdate}" Command="{Binding InstallOrUpdateCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="ArrowDownload24" FontSize="14" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding InstallOrUpdateButtonText}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Margin="0,0,8,0" Style="{DynamicResource PhasmaGhostButton}" IsEnabled="{Binding CanInstallOrUpdate}" Command="{Binding BrowseProjectCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Folder24" FontSize="14" Margin="0,0,6,0" />
+                                    <TextBlock Text="{x:Static resources:Strings.Menu_Extensions_BrowseProject}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Margin="0,0,8,0" Style="{DynamicResource PhasmaAccentButton}" IsEnabled="{Binding CanToggleServe}" Command="{Binding ToggleServeCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Play24" FontSize="13" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding ServeButtonText}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{DynamicResource PhasmaGhostButton}" IsEnabled="{Binding CanUninstall}" Command="{Binding UninstallCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Delete24" FontSize="14" Margin="0,0,6,0" Foreground="{DynamicResource PhasmaRedTextBrush}" />
+                                    <TextBlock Foreground="{DynamicResource PhasmaRedTextBrush}" Text="{x:Static resources:Strings.Uninstaller_Uninstall}" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+                        <TextBlock Grid.Column="1" Margin="16,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding StatusText}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsServing}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource PhasmaGoodBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Margin="0,14,0,0" Orientation="Horizontal">
+            <TextBlock VerticalAlignment="Center" FontFamily="{DynamicResource PhasmaHeadingFont}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                       Text="{Binding Source={x:Static resources:Strings.Installer_Extensions_Other_Title}, Converter={StaticResource PhasmaUpper}}" />
+            <TextBlock Margin="12,2,0,0" VerticalAlignment="Center" FontFamily="{DynamicResource PhasmaLabelFont}" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                <Run Text="{Binding Extensions.Count, Mode=OneWay}" /><Run Text=" known tools" />
+            </TextBlock>
+        </StackPanel>
+        <TextBlock Margin="0,10,0,16" FontSize="13.5" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                   Text="Point PhasmaStrap at a tool you already have. It does not bundle or download these." />
+
+        <ItemsControl ItemsSource="{Binding Extensions}" Focusable="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <controls:CardColumns Columns="3" MinColumnWidth="260" Spacing="16" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Padding="0" Style="{DynamicResource PhasmaCard}">
+                        <DockPanel LastChildFill="False">
+                            <Grid DockPanel.Dock="Top" Margin="20,18,20,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="40" Height="40" Margin="0,0,16,0" VerticalAlignment="Top" phui:RoundedCorners.Size="{DynamicResource PhasmaCutSizeSmall}" Background="{Binding TileBrush, Mode=OneTime}">
+                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="{DynamicResource PhasmaHeadingFont}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{Binding Initials, Mode=OneTime}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                    <TextBlock FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding DisplayName}" />
+                                    <TextBlock Margin="0,2,0,0" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{Binding Description}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid DockPanel.Dock="Top" Margin="20,0,20,10" HorizontalAlignment="Left">
+                                <Border Style="{DynamicResource PhasmaTagGood}" ToolTip="{Binding PathText}" Visibility="{Binding IsInstalled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="5" Height="5" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{DynamicResource PhasmaGoodBrush}" />
+                                        <TextBlock Text="{Binding ShortStatusText, Converter={StaticResource PhasmaUpper}}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource WhenNotInstalled}" ToolTip="{Binding PathText}">
+                                    <TextBlock Text="{Binding ShortStatusText, Converter={StaticResource PhasmaUpper}}" />
+                                </Border>
+                            </Grid>
+
+                            <TextBlock DockPanel.Dock="Top" Margin="20,0,20,14" FontFamily="{DynamicResource PhasmaLabelFont}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{Binding PathText}" ToolTip="{Binding PathText}" />
+
+                            <Border DockPanel.Dock="Bottom" Padding="20,12,20,12" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PhasmaStrokeBrush}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Style="{DynamicResource PhasmaAccentButton}" IsEnabled="{Binding IsInstalled}"
+                                            Command="{Binding DataContext.LaunchCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="Play24" FontSize="13" Margin="0,0,6,0" />
+                                            <TextBlock Text="{x:Static resources:Strings.Common_Launch}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button Style="{DynamicResource PhasmaIconButton}" ToolTip="{x:Static resources:Strings.Common_Browse}"
+                                                Command="{Binding DataContext.BrowseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                            <ui:SymbolIcon Symbol="Folder24" FontSize="14" />
+                                        </Button>
+                                        <Button Margin="4,0,0,0" Style="{DynamicResource PhasmaIconButton}" ToolTip="{x:Static resources:Strings.ContextMenu_OutputConsole_Clear}" IsEnabled="{Binding IsInstalled}"
+                                                Command="{Binding DataContext.ClearCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                            <ui:SymbolIcon Symbol="Delete24" FontSize="14" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</ui:UiPage>

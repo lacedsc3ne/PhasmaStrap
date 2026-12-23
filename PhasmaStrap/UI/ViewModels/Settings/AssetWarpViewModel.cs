@@ -1,0 +1,244 @@
+using PhasmaStrap.Networking;
+using PhasmaStrap.Resources;
+
+namespace PhasmaStrap.UI.ViewModels.Settings
+{
+    public class AssetWarpViewModel : NotifyPropertyChangedViewModel
+    {
+        private static AssetWarpViewModel? _shared;
+
+        public static AssetWarpViewModel Shared => _shared ??= new();
+
+        public bool AssetWarpEnabled
+        {
+            get => App.Settings.Prop.AssetWarpEnabled;
+            set
+            {
+                if (value && !NetworkingController.IsActive)
+                {
+                    bool ok = NetworkingController.Enable();
+                    if (!ok)
+                    {
+                        App.Logger.WriteLine("AssetWarpViewModel", "Could not start the local proxy, leaving Asset Warp off");
+                        OnPropertyChanged(nameof(AssetWarpEnabled));
+                        OnPropertyChanged(nameof(StatusText));
+                        return;
+                    }
+                }
+
+                App.Settings.Prop.AssetWarpEnabled = value;
+                App.Settings.SaveFields(nameof(App.Settings.Prop.AssetWarpEnabled));
+
+                OnPropertyChanged(nameof(AssetWarpEnabled));
+                OnPropertyChanged(nameof(StatusText));
+            }
+        }
+
+        public bool DisableAllTextures
+        {
+            get => App.Settings.Prop.AssetWarpDisableAllTextures;
+            set { App.Settings.Prop.AssetWarpDisableAllTextures = value; App.Settings.SaveFields(nameof(App.Settings.Prop.AssetWarpDisableAllTextures)); OnPropertyChanged(nameof(DisableAllTextures)); OnPropertyChanged(nameof(StatusText)); }
+        }
+
+        public bool DisableAllDecals
+        {
+            get => App.Settings.Prop.AssetWarpDisableAllDecals;
+            set { App.Settings.Prop.AssetWarpDisableAllDecals = value; App.Settings.SaveFields(nameof(App.Settings.Prop.AssetWarpDisableAllDecals)); OnPropertyChanged(nameof(DisableAllDecals)); OnPropertyChanged(nameof(StatusText)); }
+        }
+
+        public bool DisableAllImages
+        {
+            get => App.Settings.Prop.AssetWarpDisableAllImages;
+            set { App.Settings.Prop.AssetWarpDisableAllImages = value; App.Settings.SaveFields(nameof(App.Settings.Prop.AssetWarpDisableAllImages)); OnPropertyChanged(nameof(DisableAllImages)); OnPropertyChanged(nameof(StatusText)); }
+        }
+
+        public bool DisableAllAnimations
+        {
+            get => App.Settings.Prop.AssetWarpDisableAllAnimations;
+            set { App.Settings.Prop.AssetWarpDisableAllAnimations = value; App.Settings.SaveFields(nameof(App.Settings.Prop.AssetWarpDisableAllAnimations)); OnPropertyChanged(nameof(DisableAllAnimations)); OnPropertyChanged(nameof(StatusText)); }
+        }
+
+        public bool DisableAllMeshes
+        {
+            get => App.Settings.Prop.AssetWarpDisableAllMeshes;
+            set { App.Settings.Prop.AssetWarpDisableAllMeshes = value; App.Settings.SaveFields(nameof(App.Settings.Prop.AssetWarpDisableAllMeshes)); OnPropertyChanged(nameof(DisableAllMeshes)); OnPropertyChanged(nameof(StatusText)); }
+        }
+
+        private bool EnsureProxyForSpoofer(bool turningOn)
+        {
+            if (!turningOn || NetworkingController.IsActive)
+                return true;
+
+            bool ok = NetworkingController.Enable();
+            if (!ok)
+                App.Logger.WriteLine("AssetWarpViewModel", "Could not start the local proxy, leaving the spoofer off");
+
+            OnPropertyChanged(nameof(StatusText));
+            OnPropertyChanged(nameof(SpooferStatusText));
+            return ok;
+        }
+
+        public string SpooferStatusText
+        {
+            get
+            {
+                if (!NetworkingController.IsActive)
+                    return "Local proxy is off - turn any spoofer on to start it (you'll get one admin prompt for the hosts file).";
+
+                if (!AssetProxyCA.IsRobloxTrustBundlePatched())
+                    return "Proxy is running, but Roblox's own certificate bundle isn't patched yet - it will be on the next launch.";
+
+                string? verdict = ProxyHealth.RobloxVerdict();
+                if (verdict is not null && !verdict.StartsWith("Working", StringComparison.Ordinal))
+                    return verdict + ".";
+
+                return "Local proxy is running - spoofed values apply to this client only, the next time Roblox asks for them.";
+            }
+        }
+
+        public IEnumerable<PresenceSpoofMode> PresenceSpoofModes { get; } = Enum.GetValues(typeof(PresenceSpoofMode)).Cast<PresenceSpoofMode>();
+
+        public PresenceSpoofMode SelectedPresenceSpoofMode
+        {
+            get => App.Settings.Prop.PresenceSpoofMode;
+            set
+            {
+                if (!EnsureProxyForSpoofer(value != PresenceSpoofMode.Off))
+                {
+                    OnPropertyChanged(nameof(SelectedPresenceSpoofMode));
+                    return;
+                }
+
+                App.Settings.Prop.PresenceSpoofMode = value;
+                App.Settings.SaveFields(nameof(App.Settings.Prop.PresenceSpoofMode));
+                OnPropertyChanged(nameof(SelectedPresenceSpoofMode));
+            }
+        }
+
+        public bool PreloadEnabled
+        {
+            get => App.Settings.Prop.AssetWarpPreloadEnabled;
+            set { App.Settings.Prop.AssetWarpPreloadEnabled = value; App.Settings.SaveFields(nameof(App.Settings.Prop.AssetWarpPreloadEnabled)); }
+        }
+
+        public int PreloadCacheMb
+        {
+            get => App.Settings.Prop.AssetWarpPreloadCacheMb;
+            set { App.Settings.Prop.AssetWarpPreloadCacheMb = value; App.Settings.SaveFieldsDeferred(nameof(App.Settings.Prop.AssetWarpPreloadCacheMb)); OnPropertyChanged(nameof(PreloadCacheMb)); OnPropertyChanged(nameof(PreloadCacheSizeDisplay)); }
+        }
+
+        public string PreloadCacheSizeDisplay => PreloadCacheMb >= 1024 ? $"{PreloadCacheMb / 1024.0:0.#} GB" : $"{PreloadCacheMb} MB";
+
+        public bool PreloadAvatar
+        {
+            get => App.Settings.Prop.AssetWarpPreloadAvatar;
+            set { App.Settings.Prop.AssetWarpPreloadAvatar = value; App.Settings.SaveFields(nameof(App.Settings.Prop.AssetWarpPreloadAvatar)); }
+        }
+
+        public bool PreloadCrossGame
+        {
+            get => App.Settings.Prop.AssetWarpPreloadCrossGame;
+            set { App.Settings.Prop.AssetWarpPreloadCrossGame = value; App.Settings.SaveFields(nameof(App.Settings.Prop.AssetWarpPreloadCrossGame)); }
+        }
+
+        public string SpoofOthersName
+        {
+            get => App.Settings.Prop.SpoofOthersName;
+            set { App.Settings.Prop.SpoofOthersName = value; App.Settings.SaveFieldsDeferred(nameof(App.Settings.Prop.SpoofOthersName)); OnPropertyChanged(nameof(SpoofOthersName)); }
+        }
+
+        public bool SpoofOthersApplyIngame
+        {
+            get => App.Settings.Prop.SpoofOthersApplyIngame;
+            set => SetSpoofToggle(value, v => App.Settings.Prop.SpoofOthersApplyIngame = v, nameof(SpoofOthersApplyIngame));
+        }
+
+        public bool SpoofOthersVerified
+        {
+            get => App.Settings.Prop.SpoofOthersVerified;
+            set => SetSpoofToggle(value, v => App.Settings.Prop.SpoofOthersVerified = v, nameof(SpoofOthersVerified));
+        }
+
+        public string SpoofSelfName
+        {
+            get => App.Settings.Prop.SpoofSelfName;
+            set { App.Settings.Prop.SpoofSelfName = value; App.Settings.SaveFieldsDeferred(nameof(App.Settings.Prop.SpoofSelfName)); OnPropertyChanged(nameof(SpoofSelfName)); }
+        }
+
+        public bool SpoofSelfApplyIngame
+        {
+            get => App.Settings.Prop.SpoofSelfApplyIngame;
+            set => SetSpoofToggle(value, v => App.Settings.Prop.SpoofSelfApplyIngame = v, nameof(SpoofSelfApplyIngame));
+        }
+
+        public bool SpoofSelfVerified
+        {
+            get => App.Settings.Prop.SpoofSelfVerified;
+            set => SetSpoofToggle(value, v => App.Settings.Prop.SpoofSelfVerified = v, nameof(SpoofSelfVerified));
+        }
+
+        public bool SpoofSelfGameCreator
+        {
+            get => App.Settings.Prop.SpoofSelfGameCreator;
+            set => SetSpoofToggle(value, v => App.Settings.Prop.SpoofSelfGameCreator = v, nameof(SpoofSelfGameCreator));
+        }
+
+        private void SetSpoofToggle(bool value, Action<bool> write, string propertyName)
+        {
+            if (!EnsureProxyForSpoofer(value))
+            {
+                OnPropertyChanged(propertyName);
+                return;
+            }
+
+            write(value);
+            App.Settings.SaveFields(propertyName);
+            OnPropertyChanged(propertyName);
+        }
+
+        public string RobuxSpoofAmount
+        {
+            get => App.Settings.Prop.RobuxSpoofAmount;
+            set
+            {
+                if (!EnsureProxyForSpoofer(!string.IsNullOrWhiteSpace(value)))
+                {
+                    OnPropertyChanged(nameof(RobuxSpoofAmount));
+                    return;
+                }
+
+                App.Settings.Prop.RobuxSpoofAmount = value;
+                App.Settings.SaveFieldsDeferred(nameof(App.Settings.Prop.RobuxSpoofAmount));
+                OnPropertyChanged(nameof(RobuxSpoofAmount));
+                OnPropertyChanged(nameof(RobuxSpoofSummary));
+            }
+        }
+
+        public string RobuxSpoofSummary =>
+            string.IsNullOrWhiteSpace(App.Settings.Prop.RobuxSpoofAmount)
+                ? Strings.Menu_AssetWarp_RobuxAdjuster_Empty
+                : string.Format(Strings.Menu_AssetWarp_RobuxAdjuster_Set, App.Settings.Prop.RobuxSpoofAmount);
+
+        public string StatusText
+        {
+            get
+            {
+                if (!App.Settings.Prop.AssetWarpEnabled)
+                    return Strings.Menu_AssetWarp_Status_Off;
+
+                if (!NetworkingController.IsActive)
+                    return Strings.Menu_AssetWarp_Status_ProxyNotRunning;
+
+                if (!AssetProxyCA.IsInstalledInTrustStore())
+                    return "Proxy is running, but its certificate isn't trusted yet - Roblox will refuse the connection. Install it from the Networking page.";
+
+                if (!AssetProxyCA.IsRobloxTrustBundlePatched())
+                    return "Proxy is running, but Roblox's own certificate bundle isn't patched yet - it will be on the next launch.";
+
+                return AssetWarpPolicy.IsEnabled
+                    ? Strings.Menu_AssetWarp_Status_Blocking
+                    : Strings.Menu_AssetWarp_Status_NoneSelected;
+            }
+        }
+    }
+}

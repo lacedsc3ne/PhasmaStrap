@@ -1,0 +1,82 @@
+<ui:UiPage x:Class="PhasmaStrap.UI.Elements.Installer.Pages.InstallPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:resources="clr-namespace:PhasmaStrap.Resources"
+      xmlns:phui="clr-namespace:PhasmaStrap.UI"
+      xmlns:local="clr-namespace:PhasmaStrap.UI.Elements.Installer.Pages"
+      xmlns:controls="clr-namespace:PhasmaStrap.UI.Elements.Controls"
+      mc:Ignorable="d"
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="InstallPage"
+      Scrollable="True"
+      Loaded="UiPage_Loaded">
+
+    <StackPanel Margin="0,0,14,14">
+        <TextBlock Margin="0" FontFamily="{DynamicResource PhasmaHeadingFont}" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{Binding Source={x:Static resources:Strings.Installer_Install_Location_Title}, Converter={StaticResource PhasmaUpper}, Mode=OneTime}" TextWrapping="Wrap" />
+        <TextBlock Margin="0,6,0,0" FontSize="13" LineHeight="19" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="{x:Static resources:Strings.Installer_Install_Location_Text}" />
+        <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Margin="0,0,8,0" VerticalContentAlignment="Center" FontFamily="{DynamicResource PhasmaLabelFont}" FontSize="12.5" Text="{Binding InstallLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <Button Grid.Column="1" Margin="0,0,8,0" Command="{Binding BrowseInstallLocationCommand}" Style="{StaticResource PhasmaSoftButton}">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon FontSize="15" Symbol="Folder24" />
+                    <TextBlock Margin="8,0,0,0" Text="{x:Static resources:Strings.Common_Browse}" />
+                </StackPanel>
+            </Button>
+            <Button Grid.Column="2" Command="{Binding ResetInstallLocationCommand}" Style="{StaticResource PhasmaSoftButton}" ToolTip="{x:Static resources:Strings.Common_Reset}">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon FontSize="15" Symbol="ArrowCounterclockwise24" />
+                    <TextBlock Margin="8,0,0,0" Text="{x:Static resources:Strings.Common_Reset}" />
+                </StackPanel>
+            </Button>
+        </Grid>
+        <Border Margin="0,10,0,0" Padding="14,10" phui:RoundedCorners.Size="{DynamicResource PhasmaCutSize}" Background="{DynamicResource PhasmaGoodSoftBrush}" BorderBrush="{DynamicResource PhasmaStrokeStrongBrush}" BorderThickness="1" Visibility="{Binding DataFoundMessageVisibility, Mode=OneWay}">
+            <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon FontSize="15" Foreground="{DynamicResource PhasmaGoodBrush}" Symbol="Checkmark24" />
+                <TextBlock Margin="10,0,0,0" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{x:Static resources:Strings.Installer_Install_Location_DataFound}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+        <TextBlock Margin="0,8,0,0" FontSize="13" Foreground="{DynamicResource PhasmaBadBrush}" Text="{Binding ErrorMessage, Mode=OneWay}" TextWrapping="Wrap">
+            <TextBlock.Style>
+                <Style>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Mode=Self},Path=Text}" Value="">
+                            <Setter Property="UIElement.Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <TextBlock Margin="0,20,0,0" FontFamily="{DynamicResource PhasmaHeadingFont}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{Binding Source={x:Static resources:Strings.Common_Shortcuts}, Converter={StaticResource PhasmaUpper}, Mode=OneTime}" TextWrapping="Wrap" />
+        <TextBlock Margin="0,4,0,0" FontSize="12.5" LineHeight="18" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{x:Static resources:Strings.Installer_Install_Shortcuts_Description}" TextWrapping="Wrap" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <controls:OptionControl Grid.Column="0" Margin="0,0,5,0"
+                Header="{x:Static resources:Strings.Common_Shortcuts_Desktop}">
+                <ui:ToggleSwitch IsChecked="{Binding CreateDesktopShortcuts, Mode=TwoWay}" />
+            </controls:OptionControl>
+            <controls:OptionControl Grid.Column="1" Margin="5,0,0,0"
+                Header="{x:Static resources:Strings.Common_Shortcuts_StartMenu}">
+                <ui:ToggleSwitch IsChecked="{Binding CreateStartMenuShortcuts, Mode=TwoWay}" />
+            </controls:OptionControl>
+        </Grid>
+
+        <TextBlock Margin="0,20,0,0" FontFamily="{DynamicResource PhasmaHeadingFont}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{Binding Source={x:Static resources:Strings.Common_Analytics}, Converter={StaticResource PhasmaUpper}, Mode=OneTime}" TextWrapping="Wrap" />
+        <controls:OptionControl
+            Header="{x:Static resources:Strings.Menu_PhasmaStrap_Analytics_Title}">
+            <ui:ToggleSwitch IsChecked="{Binding AnalyticsEnabled, Mode=TwoWay}" />
+        </controls:OptionControl>
+        <controls:MarkdownTextBlock Margin="2,8,0,0" FontSize="12" LineHeight="18" Foreground="{DynamicResource TextFillColorTertiaryBrush}" MarkdownText="{Binding Source={x:Static resources:Strings.Menu_PhasmaStrap_Analytics_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://bloxstraplabs.com/wiki/info/privacy-policy/'}" TextWrapping="Wrap" />
+    </StackPanel>
+</ui:UiPage>

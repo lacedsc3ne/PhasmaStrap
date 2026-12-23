@@ -1,0 +1,5 @@
+RojoLastProjectPath
+PinnedNavItems
+RecentSettingsSearches
+SelectedClassicClient
+LaunchAtStartup

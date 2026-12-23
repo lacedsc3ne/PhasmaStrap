@@ -1,0 +1,385 @@
+<ui:UiPage x:Class="PhasmaStrap.UI.Elements.Settings.Pages.AccountsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:resources="clr-namespace:PhasmaStrap.Resources"
+      xmlns:controls="clr-namespace:PhasmaStrap.UI.Elements.Controls"
+      xmlns:models="clr-namespace:PhasmaStrap.UI.ViewModels.ContextMenu"
+      xmlns:phui="clr-namespace:PhasmaStrap.UI"
+      mc:Ignorable="d"
+      d:DataContext="{d:DesignInstance models:AccountSwitcherViewModel, IsDesignTimeCreatable=False}"
+      Title="AccountsPage"
+      Scrollable="True"
+      Loaded="Page_Loaded">
+    <ui:UiPage.Resources>
+        <Style x:Key="AccGhostSm" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource PhasmaGhostButton}">
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+
+        <Style x:Key="AccountSwitchButton" TargetType="{x:Type Button}" BasedOn="{StaticResource PhasmaAccentButton}">
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="FontSize" Value="13" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource PhasmaHoverBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="AccGlyph" TargetType="Border">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Background" Value="{DynamicResource PhasmaS3Brush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PhasmaStrokeBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="phui:RoundedCorners.Size" Value="6" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        </Style>
+
+        <Style x:Key="AccCardTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{DynamicResource PhasmaHeadingFont}" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </ui:UiPage.Resources>
+
+    <Grid Margin="0,0,14,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="420" />
+            <ColumnDefinition Width="330" />
+        </Grid.ColumnDefinitions>
+
+        <controls:PageHeader Grid.Row="0" Grid.ColumnSpan="2" Title="Accounts" Subtitle="The Roblox accounts PhasmaStrap can launch with.">
+            <WrapPanel HorizontalAlignment="Right">
+                <Button Margin="8,4,0,0" Style="{StaticResource AccGhostSm}" Command="{Binding LoginWithBrowserCommand, Mode=OneTime}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Globe24" FontSize="14" VerticalAlignment="Center" />
+                        <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{x:Static resources:Strings.Menu_Accounts_LogBrowser}" />
+                    </StackPanel>
+                </Button>
+                <Button Margin="8,4,0,0" Style="{StaticResource AccGhostSm}" Command="{Binding QuickSignInCommand, Mode=OneTime}"
+                        ToolTip="Add an account by typing a short code on a device where it is already signed in">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="NumberSymbol24" FontSize="14" VerticalAlignment="Center" />
+                        <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="Sign in with a code" />
+                    </StackPanel>
+                </Button>
+                <Button Margin="8,4,0,0" Style="{StaticResource AccGhostSm}" Command="{Binding ToggleImportCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Key24" FontSize="14" VerticalAlignment="Center" />
+                        <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{x:Static resources:Strings.Menu_Accounts_ImportByCookie}" />
+                    </StackPanel>
+                </Button>
+                <Button Margin="8,4,0,0" Style="{StaticResource AccGhostSm}" Command="{Binding OpenFolderCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Folder24" FontSize="14" VerticalAlignment="Center" />
+                        <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{x:Static resources:Strings.Menu_Accounts_Folder}" />
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+        </controls:PageHeader>
+
+        <StackPanel Grid.Row="1" Grid.Column="0">
+            <Border Style="{DynamicResource PhasmaCard}" Padding="0">
+                <StackPanel>
+                    <Grid Margin="20,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Column="0" Width="48" Height="48" VerticalAlignment="Center">
+                            <Ellipse Fill="{DynamicResource PhasmaAccentBrush}" />
+                            <Image Source="{Binding CurrentAvatarUrl}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.Clip>
+                                    <EllipseGeometry Center="24,24" RadiusX="24" RadiusY="24" />
+                                </Image.Clip>
+                            </Image>
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Style="{DynamicResource PhasmaCaption}" FontSize="11.5" Text="{Binding Source={x:Static resources:Strings.Menu_Accounts_SignedAs}, Converter={StaticResource PhasmaUpper}}" />
+                            <TextBlock Margin="0,2,0,0" FontFamily="{DynamicResource PhasmaHeadingFont}" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis"
+                                       Text="{Binding CurrentTitle, Converter={StaticResource PhasmaUpper}}" />
+                            <TextBlock FontSize="12.5" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" Text="{Binding CurrentSubtitle}" />
+                        </StackPanel>
+
+                        <WrapPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,16,0,0">
+                            <Button Style="{StaticResource AccGhostSm}" IsEnabled="{Binding AddCurrentEnabled}" Command="{Binding AddCurrentCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Add24" FontSize="14" VerticalAlignment="Center" />
+                                    <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{x:Static resources:Strings.Menu_Accounts_AddAccount}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Margin="8,0,0,0" Style="{StaticResource AccGhostSm}" Visibility="{Binding LoggedInVisibility}" Command="{Binding LogoutCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="SignOut24" FontSize="14" VerticalAlignment="Center" />
+                                    <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{x:Static resources:Strings.Menu_Accounts_SignOut}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Margin="8,0,0,0" Width="34" Height="34" Padding="0" Style="{StaticResource AccGhostSm}" ToolTip="{x:Static resources:Strings.Dialog_ChannelLists_Refresh}" Command="{Binding RefreshCommand}">
+                                <ui:SymbolIcon Symbol="ArrowClockwise24" FontSize="14" />
+                            </Button>
+                        </WrapPanel>
+                    </Grid>
+
+                    <Border Padding="20,10" BorderBrush="{DynamicResource PhasmaStrokeBrush}" BorderThickness="0,1,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="6" Height="6" Margin="0,0,10,0" VerticalAlignment="Center" Fill="{DynamicResource PhasmaGoodBrush}" />
+                            <TextBlock Style="{DynamicResource PhasmaCaption}" FontWeight="Normal" TextWrapping="Wrap" TextTrimming="None" Text="{Binding Status}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <ui:TextBox Margin="0,14,0,0" PlaceholderText="{x:Static resources:Strings.Menu_Accounts_SearchSavedAccountsByNameNote}" Icon="Search24" ClearButtonEnabled="True" Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+            <ItemsControl x:Name="AccountsList" Margin="0,14,0,0" ItemsSource="{Binding FilteredAccounts}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:SwitcherAccount}">
+                        <Border Margin="0,0,0,10" Padding="20,14">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource PhasmaCard}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource PhasmaAccentStrokeBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" MinWidth="150" />
+                                    <ColumnDefinition Width="180" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <Grid Grid.Column="0" Width="40" Height="40" VerticalAlignment="Center">
+                                    <Ellipse Fill="{DynamicResource PhasmaS4Brush}" />
+                                    <Image Source="{Binding AvatarUrl}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality">
+                                        <Image.Clip>
+                                            <EllipseGeometry Center="20,20" RadiusX="20" RadiusY="20" />
+                                        </Image.Clip>
+                                    </Image>
+                                </Grid>
+
+                                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                        <Border Margin="8,0,0,0" Style="{DynamicResource PhasmaTag}" Padding="6,1" Visibility="{Binding CurrentBadgeVisibility}">
+                                            <TextBlock FontSize="11.5" Text="Current" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Margin="0,2,0,0" FontSize="12.5" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" Text="{Binding Subtitle}" />
+                                    <TextBlock Margin="0,2,0,0" Style="{DynamicResource PhasmaCaption}" FontWeight="Normal" Text="{Binding LastUsedDisplay}" />
+                                </StackPanel>
+
+                                <ui:TextBox x:Name="NoteBox" Grid.Column="2" Margin="12,0" VerticalAlignment="Center" PlaceholderText="{x:Static resources:Strings.Menu_Accounts_AddNote}" Text="{Binding Note, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{DynamicResource PhasmaIconButton}" Width="34" Height="34" ToolTip="{x:Static resources:Strings.Menu_Accounts_CopyUserID}"
+                                            Command="{Binding DataContext.CopyUserIdCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                        <ui:SymbolIcon Symbol="Copy24" FontSize="15" />
+                                    </Button>
+                                    <Button Margin="4,0,0,0" Style="{DynamicResource PhasmaIconButton}" Width="34" Height="34" ToolTip="{x:Static resources:Strings.Menu_Accounts_RemoveSavedAccount}"
+                                            Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                        <ui:SymbolIcon Symbol="Delete24" FontSize="15" />
+                                    </Button>
+                                    <Button Margin="10,0,0,0" Style="{StaticResource AccountSwitchButton}"
+                                            Command="{Binding DataContext.SwitchCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="ArrowSwap24" FontSize="14" VerticalAlignment="Center" />
+                                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{x:Static resources:Strings.Menu_Accounts_Switch}" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border Style="{DynamicResource PhasmaCard}" Padding="30,26" Margin="0,0,0,10" Visibility="{Binding EmptyStateVisibility}">
+                <StackPanel HorizontalAlignment="Center">
+                    <ui:SymbolIcon Symbol="PersonAdd24" FontSize="30" Opacity="0.3" HorizontalAlignment="Center" />
+                    <TextBlock Margin="0,8,0,0" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" HorizontalAlignment="Center" TextAlignment="Center" Text="{Binding EmptyStateTitle}" />
+                    <TextBlock Margin="0,4,0,0" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="None" MaxWidth="420" Style="{DynamicResource PhasmaSubtle}" Text="{Binding EmptyStateSubtitle}" />
+                </StackPanel>
+            </Border>
+
+            <Border Padding="16,12" Background="{DynamicResource PhasmaS3Brush}" BorderBrush="{DynamicResource PhasmaStrokeBrush}" BorderThickness="1" phui:RoundedCorners.Size="{DynamicResource PhasmaCutSize}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Grid.Column="0" Symbol="Info24" FontSize="16" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{DynamicResource PhasmaInfoBrush}" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
+                               Text="Switching swaps Roblox's own login file, so it only works while every Roblox window is closed." />
+                    <TextBlock Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center" Style="{DynamicResource PhasmaCaption}" FontWeight="Normal"
+                               Text="{Binding Accounts.Count, StringFormat=Saved accounts: {0}}" />
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Grid.Column="1" Margin="16,0,0,0">
+            <StackPanel x:Name="GuardRoot">
+                <Border Margin="0,0,0,12" Style="{DynamicResource PhasmaCard}" Padding="0">
+                    <StackPanel>
+                        <Grid Margin="16,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Margin="0,0,12,0" Style="{StaticResource AccGlyph}">
+                                <ui:SymbolIcon Symbol="ShieldCheckmark24" FontSize="16" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Style="{StaticResource AccCardTitle}" Text="{Binding Source={x:Static resources:Strings.Menu_Accounts_AccountGuard}, Converter={StaticResource PhasmaUpper}}" />
+                        </Grid>
+
+                        <TextBlock Margin="16,0,16,12" FontSize="12.5" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap"
+                                   Text="Warns you about what login stealers do: reading the sign in file, sending roblox.com somewhere else, or planting a certificate to read your traffic. It can only warn." />
+
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_Accounts_TurnAccountGuard}"
+                                                Description="{x:Static resources:Strings.Menu_Accounts_ChecksHostsFileTrustedCertificatesRoblox}">
+                            <ui:ToggleSwitch IsChecked="{Binding Enabled, Mode=TwoWay}" />
+                        </controls:OptionControl>
+
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_Accounts_WatchSignFileBackground}"
+                                                Description="{x:Static resources:Strings.Menu_Accounts_RunsSmallPhasmaStrapProcessFromWhen}"
+                                                IsEnabled="{Binding Enabled}">
+                            <ui:ToggleSwitch IsChecked="{Binding Background, Mode=TwoWay}" />
+                        </controls:OptionControl>
+
+                        <Border Padding="16,12" BorderBrush="{DynamicResource PhasmaStrokeBrush}" BorderThickness="0,1,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0" Style="{StaticResource AccGhostSm}" Command="{Binding CheckNowCommand, Mode=OneTime}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:SymbolIcon Symbol="ArrowClockwise24" FontSize="14" VerticalAlignment="Center" />
+                                            <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{x:Static resources:Strings.Menu_Accounts_CheckNow}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="{Binding Status}" />
+                                </Grid>
+
+                                <ItemsControl ItemsSource="{Binding Findings}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,10,0,0">
+                                                <Border Background="{DynamicResource PhasmaS3Brush}" CornerRadius="10" />
+                                                <Border BorderBrush="{DynamicResource PhasmaWarnBrush}" BorderThickness="1" CornerRadius="10" Opacity="0.4" />
+                                                <Grid Margin="14,12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <ui:SymbolIcon Grid.Column="0" Symbol="Warning24" FontSize="15" Margin="0,1,10,0" VerticalAlignment="Top" Foreground="{DynamicResource PhasmaWarnBrush}" />
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" Text="{Binding Title}" />
+                                                        <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" Text="{Binding Detail}" />
+                                                        <Button Margin="0,8,0,0" HorizontalAlignment="Left" Style="{DynamicResource PhasmaGhostButton}" Padding="8,3" FontSize="12"
+                                                                Content="{x:Static resources:Strings.Menu_Accounts_Fine}" ToolTip="{x:Static resources:Strings.Menu_Accounts_YouKnowAboutDonTMention}"
+                                                                Command="{Binding DataContext.AcceptCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Padding="16,12,16,8" BorderBrush="{DynamicResource PhasmaStrokeBrush}" BorderThickness="0,1,0,0" Visibility="{Binding HistoryVisibility}">
+                            <StackPanel>
+                                <TextBlock Margin="0,0,0,8" Style="{DynamicResource PhasmaCaption}" FontSize="11.5" Text="{Binding Source={x:Static resources:Strings.Menu_Accounts_RecentWarnings}, Converter={StaticResource PhasmaUpper}}" />
+                                <ItemsControl ItemsSource="{Binding History}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <ui:SymbolIcon Grid.Column="0" Symbol="Warning24" FontSize="13" Margin="0,2,10,0" VerticalAlignment="Top" Foreground="{DynamicResource PhasmaWarnBrush}" />
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" Text="{Binding Title}" />
+                                                    <TextBlock Margin="0,1,0,0" Style="{DynamicResource PhasmaCaption}" FontSize="11.5" FontWeight="Normal" Text="{Binding Utc, StringFormat={}{0:g} UTC}" />
+                                                    <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" Text="{Binding Detail}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <ui:CardExpander IsExpanded="{Binding ImportVisible, Mode=TwoWay}" Background="{DynamicResource PhasmaPanelBrush}" BorderBrush="{DynamicResource PhasmaStrokeBrush}" phui:RoundedCorners.Size="{DynamicResource PhasmaCutSize}">
+                <ui:CardExpander.Header>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Top" Style="{StaticResource AccGlyph}">
+                            <ui:SymbolIcon Symbol="PersonAdd24" FontSize="16" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource AccCardTitle}" Text="{Binding Source='Add an account', Converter={StaticResource PhasmaUpper}}" />
+                            <TextBlock Margin="0,2,0,0" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{x:Static resources:Strings.Menu_Accounts_ImportAccountFromItsROBLOSECURITYCookie}" />
+                        </StackPanel>
+                    </Grid>
+                </ui:CardExpander.Header>
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,10" FontSize="12.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="{x:Static resources:Strings.Menu_Accounts_PasteFullROBLOSECURITYValueOnlyPaste}" />
+                    <StackPanel>
+                        <ui:TextBox PlaceholderText="{x:Static resources:Strings.Menu_Accounts_WARNINGDONOTSHARE}" Text="{Binding NewCookieText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Margin="0,8,0,0" HorizontalAlignment="Left" Style="{DynamicResource PhasmaAccentButton}" Padding="14,7" FontSize="13" Content="{x:Static resources:Strings.Common_Import}" Command="{Binding ImportCookieCommand}" />
+                    </StackPanel>
+                    <Button Margin="0,10,0,0" HorizontalAlignment="Left" Padding="8,3" FontSize="12" Style="{DynamicResource PhasmaGhostButton}" Foreground="{DynamicResource PhasmaRedTextBrush}" Command="{Binding ToggleBulkImportCommand}">
+                        <TextBlock TextWrapping="Wrap" Text="{x:Static resources:Strings.Menu_Accounts_ImportSeveralAtOnceInstead}" />
+                    </Button>
+
+                    <Border Margin="0,10,0,0" Padding="14,12" Background="{DynamicResource PhasmaS3Brush}" BorderBrush="{DynamicResource PhasmaStrokeBrush}" BorderThickness="1" CornerRadius="10" Visibility="{Binding BulkImportVisibility}">
+                        <StackPanel>
+                            <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{x:Static resources:Strings.Menu_Accounts_BulkImportFromCookies}" />
+                            <TextBlock Margin="0,2,0,8" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" Text="{x:Static resources:Strings.Menu_Accounts_PasteOneROBLOSECURITYValuePerLine}" />
+                            <ui:TextBox Text="{Binding BulkCookieText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinLines="4" MaxLines="10" VerticalScrollBarVisibility="Auto" FontFamily="{DynamicResource PhasmaLabelFont}" FontSize="12" />
+                            <Button Margin="0,8,0,0" HorizontalAlignment="Left" Style="{DynamicResource PhasmaAccentButton}" Padding="14,7" FontSize="13" Command="{Binding BulkImportCookiesCommand, Mode=OneTime}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="ArrowImport24" FontSize="14" VerticalAlignment="Center" />
+                                    <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Text="{x:Static resources:Strings.Menu_Accounts_ImportAll}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ui:CardExpander>
+        </StackPanel>
+    </Grid>
+</ui:UiPage>

@@ -1,0 +1,57 @@
+<ui:UiPage x:Class="PhasmaStrap.UI.Elements.Installer.Pages.CompletionPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:resources="clr-namespace:PhasmaStrap.Resources"
+      xmlns:phui="clr-namespace:PhasmaStrap.UI"
+      xmlns:local="clr-namespace:PhasmaStrap.UI.Elements.Installer.Pages"
+      mc:Ignorable="d"
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="CompletionPage"
+      Scrollable="True"
+      Loaded="UiPage_Loaded">
+
+    <StackPanel Margin="0,0,14,14">
+        <Border Width="40" Height="40" Margin="0,4,0,0" HorizontalAlignment="Left" phui:RoundedCorners.Size="{DynamicResource PhasmaCutSize}" Background="{DynamicResource PhasmaGoodSoftBrush}">
+            <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" Foreground="{DynamicResource PhasmaGoodBrush}" Symbol="Checkmark24" />
+        </Border>
+        <TextBlock Margin="0,12,0,0" FontFamily="{DynamicResource PhasmaHeadingFont}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{Binding Headline, Mode=OneTime}" TextWrapping="Wrap" />
+        <TextBlock Margin="0,10,0,0" FontSize="13.5" LineHeight="20" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Notes, Mode=OneTime}" TextWrapping="Wrap" />
+        <Button Margin="0,14,0,0" Padding="10" HorizontalContentAlignment="Stretch" Background="{DynamicResource PhasmaPanelBrush}" BorderBrush="{DynamicResource PhasmaStrokeStrongBrush}" BorderThickness="1" Command="{Binding LaunchSettingsCommand, Mode=OneTime}" Style="{StaticResource PhasmaSoftButton}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Width="38" Height="38" phui:RoundedCorners.Size="{DynamicResource PhasmaCutSizeSmall}" Background="{DynamicResource PhasmaS4Brush}">
+                    <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" Filled="False" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Symbol="Settings28" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{x:Static resources:Strings.Installer_Completion_Settings_Title}" />
+                    <TextBlock Margin="0,2,0,0" FontSize="12" FontWeight="Normal" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{x:Static resources:Strings.Installer_Completion_Settings_Description}" TextWrapping="Wrap" />
+                </StackPanel>
+                <ui:SymbolIcon Grid.Column="2" Margin="12,0,4,0" FontSize="13" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Symbol="ChevronRight24" />
+            </Grid>
+        </Button>
+        <Button Margin="0,10,0,0" Padding="10" HorizontalContentAlignment="Stretch" Background="{DynamicResource PhasmaAccentSoftBrush}" BorderBrush="{DynamicResource PhasmaAccentStrokeBrush}" BorderThickness="1" Command="{Binding LaunchRobloxCommand, Mode=OneTime}" Style="{StaticResource PhasmaSoftButton}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Width="38" Height="38" phui:RoundedCorners.Size="{DynamicResource PhasmaCutSizeSmall}" Background="{DynamicResource PhasmaS3Brush}">
+                    <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" Filled="True" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Symbol="Play24" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{x:Static resources:Strings.Installer_Completion_Launch_Title}" />
+                    <TextBlock Margin="0,2,0,0" FontSize="12" FontWeight="Normal" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{x:Static resources:Strings.Installer_Completion_Launch_Description}" TextWrapping="Wrap" />
+                </StackPanel>
+                <ui:SymbolIcon Grid.Column="2" Margin="12,0,4,0" FontSize="13" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Symbol="ChevronRight24" />
+            </Grid>
+        </Button>
+    </StackPanel>
+</ui:UiPage>

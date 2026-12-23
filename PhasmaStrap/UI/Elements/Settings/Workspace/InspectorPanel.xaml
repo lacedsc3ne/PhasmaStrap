@@ -1,0 +1,69 @@
+<UserControl
+    x:Class="PhasmaStrap.UI.Elements.Settings.Workspace.InspectorPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:local="clr-namespace:PhasmaStrap.UI.Elements.Settings.Workspace">
+    <UserControl.Resources>
+        <Style x:Key="InspectorRow" TargetType="{x:Type Button}" BasedOn="{StaticResource PhasmaGhostButton}">
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Margin" Value="-8,0" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <DataTemplate x:Key="RowTemplate" DataType="{x:Type local:InspectorRow}">
+            <Button Style="{StaticResource InspectorRow}" Click="Row_Click" ToolTip="{Binding Header}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Header}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" MaxWidth="118" Margin="12,0,0,0" Text="{Binding Value}" FontSize="12.5" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="16,16,16,20">
+            <local:LivePreview x:Name="Preview" />
+            <TextBlock x:Name="PreviewText" Margin="0,8,0,0" TextWrapping="Wrap" Style="{DynamicResource PhasmaSubtle}" />
+
+            <Grid x:Name="SelectedPanel" Margin="0,20,0,0" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock x:Name="SelectedTitle" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock x:Name="SelectedText" Margin="0,5,0,0" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                    <Border Margin="0,14,0,0" BorderBrush="{DynamicResource PhasmaStrokeBrush}" BorderThickness="0,1">
+                        <Grid Margin="0,8">
+                            <TextBlock Text="Now" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock x:Name="SelectedNow" MaxWidth="200" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </Border>
+                    <Border BorderBrush="{DynamicResource PhasmaStrokeBrush}" BorderThickness="0,0,0,1">
+                        <Grid Margin="0,8">
+                            <TextBlock Text="Default" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock x:Name="SelectedDefault" MaxWidth="200" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </Border>
+                    <StackPanel Margin="0,14,0,0" Orientation="Horizontal">
+                        <Button x:Name="SelectedReset" Click="SelectedReset_Click" Style="{DynamicResource PhasmaGhostButton}" Content="Reset" />
+                        <Button x:Name="SelectedPin" Margin="8,0,0,0" Click="SelectedPin_Click" Style="{DynamicResource PhasmaGhostButton}" Content="Pin" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel x:Name="PinsPanel" Margin="0,24,0,0">
+                <TextBlock Margin="0,0,0,6" FontSize="15" FontWeight="SemiBold" Text="Pinned" />
+                <ItemsControl x:Name="PinsList" ItemTemplate="{StaticResource RowTemplate}" Focusable="False" />
+            </StackPanel>
+
+            <StackPanel x:Name="ChangedPanel" Margin="0,24,0,0">
+                <TextBlock x:Name="ChangedTitle" Margin="0,0,0,6" FontSize="15" FontWeight="SemiBold" Text="Changed from default" />
+                <ItemsControl x:Name="ChangedList" ItemTemplate="{StaticResource RowTemplate}" Focusable="False" />
+                <Button x:Name="ChangedMore" Margin="-13,4,0,0" HorizontalAlignment="Left" BorderBrush="Transparent" Click="ChangedMore_Click" Style="{DynamicResource PhasmaGhostButton}" Visibility="Collapsed" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

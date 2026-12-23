@@ -1,0 +1,101 @@
+<base:WpfUiWindow x:Class="PhasmaStrap.UI.Elements.Dialogs.LaunchMenuDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:local="clr-namespace:PhasmaStrap.UI.Elements.Dialogs"
+        xmlns:base="clr-namespace:PhasmaStrap.UI.Elements.Base"
+        xmlns:models="clr-namespace:PhasmaStrap.UI.ViewModels"
+        xmlns:resources="clr-namespace:PhasmaStrap.Resources"
+        mc:Ignorable="d"
+        Title="PhasmaStrap"
+        MinWidth="0"
+        MinHeight="0"
+        Width="480"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        Background="{ui:ThemeResource ApplicationBackgroundBrush}"
+        ExtendsContentIntoTitleBar="True"
+        WindowStartupLocation="CenterScreen"
+        Loaded="LaunchMenuDialog_MistLoaded">
+
+    <Window.Resources>
+        <BlurEffect x:Key="MistBlurLarge" Radius="70" />
+
+        <Style x:Key="LaunchChoice" TargetType="{x:Type Button}" BasedOn="{StaticResource PhasmaSoftButton}">
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="{DynamicResource PhasmaPanelBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="MinHeight" Value="54" />
+        </Style>
+
+        <Storyboard x:Key="MistDrift" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Height="40" ShowMinimize="False" ShowMaximize="False" CanMaximize="False" KeyboardNavigation.TabNavigation="None" />
+
+        <StackPanel Grid.Row="1" Margin="24,6,24,20">
+            <StackPanel Margin="0,0,0,18" Orientation="Horizontal">
+                <Image Width="52" Height="52" Source="{DynamicResource PhasmaLogo}" RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock FontFamily="{DynamicResource PhasmaHeadingFont}" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="PhasmaStrap" />
+                    <TextBlock Margin="0,1,0,0" FontSize="12.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Version, Mode=OneTime}" />
+                </StackPanel>
+            </StackPanel>
+
+            <Button TabIndex="0" Command="{Binding LaunchRobloxCommand, Mode=OneTime}" Background="{DynamicResource PhasmaS3Brush}" BorderBrush="{DynamicResource PhasmaAccentBrush}" Style="{StaticResource LaunchChoice}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Grid.Column="0" Symbol="Play24" Filled="True" FontSize="16" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <TextBlock Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Text="{x:Static resources:Strings.LaunchMenu_LaunchRoblox}" />
+                    <ui:SymbolIcon Grid.Column="2" Symbol="ChevronRight24" FontSize="13" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                </Grid>
+            </Button>
+
+            <Button Margin="0,2,0,0" TabIndex="1" Command="{Binding LaunchRobloxStudioCommand, Mode=OneTime}" Style="{StaticResource LaunchChoice}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Grid.Column="0" Symbol="Code24" FontSize="16" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <TextBlock Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Text="{x:Static resources:Strings.LaunchMenu_LaunchRobloxStudio}" />
+                    <ui:SymbolIcon Grid.Column="2" Symbol="ChevronRight24" FontSize="13" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                </Grid>
+            </Button>
+
+            <Button Margin="0,2,0,0" TabIndex="2" Command="{Binding LaunchSettingsCommand, Mode=OneTime}" Style="{StaticResource LaunchChoice}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Grid.Column="0" Symbol="Settings24" FontSize="16" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <TextBlock Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Text="{x:Static resources:Strings.LaunchMenu_ConfigureSettings}" />
+                    <ui:SymbolIcon Grid.Column="2" Symbol="ChevronRight24" FontSize="13" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                </Grid>
+            </Button>
+
+            <StackPanel Margin="2,12,0,0" Orientation="Horizontal">
+                <ui:Hyperlink Content="{x:Static resources:Strings.About_Title}" Command="{Binding LaunchAboutCommand, Mode=OneTime}" FontSize="12" Foreground="{DynamicResource PhasmaRedTextBrush}" />
+                <ui:Hyperlink Margin="8,0,0,0" Content="Support on Ko-fi" NavigateUri="https://ko-fi.com/lacedscene" FontSize="12" Foreground="{DynamicResource PhasmaRedTextBrush}" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</base:WpfUiWindow>

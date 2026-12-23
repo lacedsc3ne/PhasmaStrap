@@ -1,0 +1,43 @@
+<ui:UiPage x:Class="PhasmaStrap.UI.Elements.Settings.Pages.RenderingSystemPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:controls="clr-namespace:PhasmaStrap.UI.Elements.Controls"
+      xmlns:resources="clr-namespace:PhasmaStrap.Resources"
+      mc:Ignorable="d"
+      Title="RenderingSystemPage"
+      Scrollable="True">
+
+    <StackPanel Margin="0,0,14,14">
+        <controls:PageHeader Eyebrow="Performance, Rendering" Title="{x:Static resources:Strings.Menu_Rendering_System}" Subtitle="Window, sound and launcher tweaks that do not touch the game's own settings." />
+
+        <controls:CardColumns Spacing="16">
+            <controls:SettingsCard VerticalAlignment="Top" Header="Window">
+                <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_Rendering_FakeExclusiveFullscreen}" Description="Borderless and sized to the monitor, for lower input latency">
+                    <ui:ToggleSwitch IsChecked="{Binding FakeExclusiveFullscreen, Mode=TwoWay}" />
+                </controls:OptionControl>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard VerticalAlignment="Top" Header="Sound">
+                <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_Rendering_DuckRobloxAudioWhenUnfocused}" Description="Quieter while you are tabbed away">
+                    <ui:ToggleSwitch IsChecked="{Binding DuckRobloxAudioOnUnfocus, Mode=TwoWay}" />
+                </controls:OptionControl>
+
+                <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_Rendering_HeadsetLoudness}" Description="Boosts quiet sounds like footsteps without loud blowouts">
+                    <ui:ToggleSwitch IsChecked="{Binding HeadsetAudioEnabled, Mode=TwoWay}" />
+                </controls:OptionControl>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard Margin="0,6,0,12" controls:CardColumns.FullRow="True" Header="PhasmaStrap itself">
+                <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_Rendering_CPUCoreLimit}" Description="How many logical processors the launcher may use. Not the game.">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Width="176" VerticalAlignment="Center" Minimum="0" Maximum="{Binding MaxCpuCores, Mode=OneTime}" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding CpuCoreLimit, Mode=TwoWay}" />
+                        <TextBlock MinWidth="64" TextAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0" FontFamily="{DynamicResource PhasmaLabelFont}" FontSize="12.5" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{Binding CpuCoreLimitDisplay, Mode=OneWay}" />
+                    </StackPanel>
+                </controls:OptionControl>
+            </controls:SettingsCard>
+        </controls:CardColumns>
+    </StackPanel>
+</ui:UiPage>

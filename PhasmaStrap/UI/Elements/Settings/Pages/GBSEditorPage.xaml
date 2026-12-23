@@ -1,0 +1,451 @@
+<ui:UiPage x:Class="PhasmaStrap.UI.Elements.Settings.Pages.GBSEditorPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:local="clr-namespace:PhasmaStrap.UI.Elements.Settings.Pages"
+      xmlns:controls="clr-namespace:PhasmaStrap.UI.Elements.Controls"
+      xmlns:phui="clr-namespace:PhasmaStrap.UI"
+      xmlns:resources="clr-namespace:PhasmaStrap.Resources"
+      xmlns:sys="clr-namespace:System;assembly=mscorlib"
+      mc:Ignorable="d"
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="GBSEditorPage"
+      Scrollable="True"
+      Loaded="Page_Loaded"
+      Unloaded="Page_Unloaded">
+    <ui:UiPage.Resources>
+        <Style x:Key="SliderValue" TargetType="{x:Type TextBlock}">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="14,0,0,0" />
+            <Setter Property="MinWidth" Value="40" />
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontFamily" Value="{DynamicResource PhasmaMono}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+
+        <Style x:Key="PillTabItem" TargetType="{x:Type TabItem}">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource PhasmaHeadingFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="14,13" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource PhasmaFocusVisual}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabItem}">
+                        <Border Padding="0,0,4,0" Background="Transparent">
+                            <Grid SnapsToDevicePixels="True" Background="Transparent">
+                                <Border Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                                </Border>
+                                <Border x:Name="Underline" Height="2" Margin="10,0" VerticalAlignment="Bottom" Background="{DynamicResource PhasmaAccentBrush}" Opacity="0" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Underline" Property="Opacity" Value="1" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PillTabControl" TargetType="{x:Type TabControl}">
+            <Setter Property="ItemContainerStyle" Value="{StaticResource PillTabItem}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabControl}">
+                        <Grid KeyboardNavigation.TabNavigation="Local">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" Margin="0,0,0,20" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource PhasmaStrokeBrush}">
+                                <StackPanel Orientation="Horizontal" IsItemsHost="True" KeyboardNavigation.TabIndex="1" />
+                            </Border>
+                            <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" ContentSource="SelectedContent" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </ui:UiPage.Resources>
+
+    <StackPanel Margin="0,0,14,14">
+        <controls:PageHeader Title="Global settings" Subtitle="Every key in the game's own settings file, not just the curated toggles." />
+
+        <Grid Margin="0,0,0,16" AutomationProperties.Name="{x:Static resources:Strings.Menu_GBSEditor_BannerTitle}">
+            <Border Style="{DynamicResource PhasmaCard}" Padding="0" />
+            <Border CornerRadius="0" phui:RoundedCorners.Size="{DynamicResource PhasmaCutSize}" Background="{DynamicResource PhasmaWarnBrush}" Opacity="0.07" IsHitTestVisible="False" />
+            <Border CornerRadius="0" phui:RoundedCorners.Size="{DynamicResource PhasmaCutSize}" BorderThickness="1" BorderBrush="{DynamicResource PhasmaWarnBrush}" Opacity="0.4" IsHitTestVisible="False" />
+            <Grid Margin="20,14,20,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ui:SymbolIcon Grid.Column="0" Symbol="Warning24" FontSize="18" Margin="0,0,14,0" VerticalAlignment="Center" Foreground="{DynamicResource PhasmaWarnBrush}" />
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="13.5" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           ToolTip="Values are not checked."
+                           Text="Use with caution. The game rewrites this file when you change settings in game." />
+                <StackPanel Grid.Column="2" Margin="16,0,0,0" Orientation="Horizontal" VerticalAlignment="Center"
+                            ToolTip="{x:Static resources:Strings.Menu_GBSEditor_LockFileDescription}">
+                    <ui:SymbolIcon Symbol="LockClosed24" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Margin="0,0,12,0" VerticalAlignment="Center" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{x:Static resources:Strings.Menu_GBSEditor_LockFile}" />
+                    <ui:ToggleSwitch IsChecked="{Binding SettingsFileReadOnly, Mode=TwoWay}" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <TextBlock Margin="0,0,0,16" FontFamily="{DynamicResource PhasmaLabelFont}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource PhasmaRedTextBrush}"
+                   Text="{Binding SaveError, Mode=OneWay}" Visibility="{Binding SaveErrorVisibility, Mode=OneWay}" />
+
+        <TabControl Style="{StaticResource PillTabControl}">
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{x:Static resources:Strings.Menu_GBSEditor_Tab_Interface}" />
+                    </StackPanel>
+                </TabItem.Header>
+                <controls:CardColumns Spacing="16">
+                    <controls:SettingsCard Header="User interface">
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_UITransparency_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_UITransparency_Description}" ToolTip="{x:Static resources:Strings.Menu_GBSEditor_UITransparency_Description}">
+                            <StackPanel Orientation="Horizontal">
+                                <Slider Width="130" Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding UITransparency, Mode=TwoWay}" />
+                                <TextBlock Style="{StaticResource SliderValue}" Text="{Binding UITransparency, Mode=OneWay, StringFormat={}{0:0.00}}" />
+                            </StackPanel>
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_PreferredTextSize_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_PreferredTextSize_Description}" ToolTip="{x:Static resources:Strings.Menu_GBSEditor_PreferredTextSize_Description}">
+                            <ComboBox MinWidth="110" SelectedValuePath="Tag" SelectedValue="{Binding PreferredTextSize, Mode=TwoWay}">
+                                <ComboBoxItem Content="{x:Static resources:Strings.Menu_GBSEditor_Small}">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>0</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="{x:Static resources:Strings.Menu_GBSEditor_Normal}">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>1</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="{x:Static resources:Strings.Menu_GBSEditor_Large}">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>2</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                            </ComboBox>
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_ReducedMotion_Header}" Description="Turns off UI animations">
+                            <ui:ToggleSwitch IsChecked="{Binding ReducedMotion, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                    </controls:SettingsCard>
+                    <controls:SettingsCard Header="HUD and visibility">
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_HudVisible_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_HudVisible_Description}" ToolTip="{x:Static resources:Strings.Menu_GBSEditor_HudVisible_Description}">
+                            <ui:ToggleSwitch IsChecked="{Binding HudVisible, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_ChatVisible_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_ChatVisible_Description}" ToolTip="{x:Static resources:Strings.Menu_GBSEditor_ChatVisible_Description}">
+                            <ui:ToggleSwitch IsChecked="{Binding ChatVisible, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_PlayerNamesEnabled_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_PlayerNamesEnabled_Description}" ToolTip="{x:Static resources:Strings.Menu_GBSEditor_PlayerNamesEnabled_Description}">
+                            <ui:ToggleSwitch IsChecked="{Binding PlayerNamesEnabled, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_BadgeVisible_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_BadgeVisible_Description}" ToolTip="{x:Static resources:Strings.Menu_GBSEditor_BadgeVisible_Description}">
+                            <ui:ToggleSwitch IsChecked="{Binding BadgeVisible, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                    </controls:SettingsCard>
+                </controls:CardColumns>
+            </TabItem>
+
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Graphics and audio" />
+                    </StackPanel>
+                </TabItem.Header>
+                <controls:CardColumns Spacing="16">
+                    <controls:SettingsCard Header="Graphics">
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_FramerateCap_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_FramerateCap_Description}">
+                            <ui:NumberBox ClearButtonEnabled="False" IntegersOnly="True" Width="140" Min="0" Max="10000" Value="{Binding FramerateCap, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_GraphicsQuality_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_GraphicsQuality_Description}">
+                            <ComboBox MinWidth="110" SelectedValuePath="Tag" SelectedValue="{Binding GraphicsQuality, Mode=TwoWay}">
+                                <ComboBoxItem Content="{x:Static resources:Strings.Common_Automatic}">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>0</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="1">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>1</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="2">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>2</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="3">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>3</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="4">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>4</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="5">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>5</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="6">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>6</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="7">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>7</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="8">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>8</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="9">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>9</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="10">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>10</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                            </ComboBox>
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_Fullscreen_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_Fullscreen_Description}">
+                            <ui:ToggleSwitch IsChecked="{Binding Fullscreen, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                    </controls:SettingsCard>
+                    <controls:SettingsCard Header="Audio">
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_MasterVolume_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_MasterVolume_Description}">
+                            <StackPanel Orientation="Horizontal">
+                                <Slider Width="130" Minimum="0" Maximum="1" TickFrequency="0.05" Value="{Binding MasterVolume, Mode=TwoWay}" />
+                                <TextBlock Style="{StaticResource SliderValue}" Text="{Binding MasterVolume, Mode=OneWay, StringFormat={}{0:0.00}}" />
+                            </StackPanel>
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_VoiceChatVolume_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_VoiceChatVolume_Description}">
+                            <StackPanel Orientation="Horizontal">
+                                <Slider Width="130" Minimum="0" Maximum="1" TickFrequency="0.05" Value="{Binding VoiceChatVolume, Mode=TwoWay}" />
+                                <TextBlock Style="{StaticResource SliderValue}" Text="{Binding VoiceChatVolume, Mode=OneWay, StringFormat={}{0:0.00}}" />
+                            </StackPanel>
+                        </controls:OptionControl>
+                    </controls:SettingsCard>
+                </controls:CardColumns>
+            </TabItem>
+
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Input and VR" />
+                    </StackPanel>
+                </TabItem.Header>
+                <controls:CardColumns Spacing="16">
+                    <controls:SettingsCard Header="Sensitivity and vibration">
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_MouseSensitivity_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_MouseSensitivity_Description}">
+                            <StackPanel Orientation="Horizontal">
+                                <Slider Width="130" Minimum="0.01" Maximum="10" TickFrequency="0.01" Value="{Binding MouseSensitivity, Mode=TwoWay}" />
+                                <TextBlock Style="{StaticResource SliderValue}" Text="{Binding MouseSensitivity, Mode=OneWay, StringFormat={}{0:0.00}}" />
+                            </StackPanel>
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_CameraYInverted_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_CameraYInverted_Description}">
+                            <ui:ToggleSwitch IsChecked="{Binding CameraYInverted, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_GamepadSensitivity_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_GamepadSensitivity_Description}">
+                            <StackPanel Orientation="Horizontal">
+                                <Slider Width="130" Minimum="0.1" Maximum="2.0" TickFrequency="0.1" Value="{Binding GamepadSensitivity, Mode=TwoWay}" />
+                                <TextBlock Style="{StaticResource SliderValue}" Text="{Binding GamepadSensitivity, Mode=OneWay, StringFormat={}{0:0.0}}" />
+                            </StackPanel>
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_ControllerVibration_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_ControllerVibration_Description}">
+                            <ui:ToggleSwitch IsChecked="{Binding ControllerVibration, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                    </controls:SettingsCard>
+                    <controls:SettingsCard Header="Virtual reality">
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_VREnabled_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_VREnabled_Description}">
+                            <ui:ToggleSwitch IsChecked="{Binding VREnabled, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_VRComfortSetting_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_VRComfortSetting_Description}">
+                            <ComboBox MinWidth="110" SelectedValuePath="Tag" SelectedValue="{Binding VRComfortSetting, Mode=TwoWay}">
+                                <ComboBoxItem Content="{x:Static resources:Strings.Menu_GBSEditor_Comfort}">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>0</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="{x:Static resources:Strings.Menu_GBSEditor_Normal}">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>1</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="{x:Static resources:Strings.Menu_GBSEditor_Intense}">
+                                    <FrameworkElement.Tag>
+                                        <sys:Int32>2</sys:Int32>
+                                    </FrameworkElement.Tag>
+                                </ComboBoxItem>
+                            </ComboBox>
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_VignetteEnabled_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_VignetteEnabled_Description}">
+                            <ui:ToggleSwitch IsChecked="{Binding VignetteEnabled, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                    </controls:SettingsCard>
+                </controls:CardColumns>
+            </TabItem>
+
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Network and advanced" />
+                    </StackPanel>
+                </TabItem.Header>
+                <controls:CardColumns Spacing="16">
+                    <controls:SettingsCard Header="Network">
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_NetworkStatsVisible_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_NetworkStatsVisible_Description}">
+                            <ui:ToggleSwitch IsChecked="{Binding NetworkStatsVisible, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_ChatTranslationEnabled_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_ChatTranslationEnabled_Description}">
+                            <ui:ToggleSwitch IsChecked="{Binding ChatTranslationEnabled, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                    </controls:SettingsCard>
+                    <controls:SettingsCard Header="Advanced">
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_MicroProfilerWebServerEnabled_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_MicroProfilerWebServerEnabled_Description}">
+                            <ui:ToggleSwitch IsChecked="{Binding MicroProfilerWebServerEnabled, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_OnScreenProfilerEnabled_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_OnScreenProfilerEnabled_Description}">
+                            <ui:ToggleSwitch IsChecked="{Binding OnScreenProfilerEnabled, Mode=TwoWay}" />
+                        </controls:OptionControl>
+                        <controls:OptionControl Flat="True" Header="{x:Static resources:Strings.Menu_GBSEditor_ResetToDefaults_Header}" Description="{x:Static resources:Strings.Menu_GBSEditor_ResetToDefaults_Description}">
+                            <Button Style="{DynamicResource PhasmaGhostButton}" Foreground="{DynamicResource PhasmaRedTextBrush}" Content="{x:Static resources:Strings.Menu_GBSEditor_ResetToDefaults_Button}" Command="{Binding ResetToDefaultsCommand, Mode=OneTime}" />
+                        </controls:OptionControl>
+                    </controls:SettingsCard>
+                </controls:CardColumns>
+            </TabItem>
+
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{x:Static resources:Strings.Menu_GBSEditor_Tab_RawEditor}" />
+                    </StackPanel>
+                </TabItem.Header>
+                <controls:SettingsCard Header="{x:Static resources:Strings.Menu_GBSEditor_Section_Entries_Header}" Description="Add, edit or remove individual GlobalBasicSettings keys.">
+                    <StackPanel Margin="0,0,0,10">
+                        <Border Style="{DynamicResource PhasmaDivider}" Margin="-20,0,-20,14" />
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Margin="12,0,0,8" VerticalAlignment="Center" Style="{DynamicResource PhasmaTag}">
+                                <TextBlock Text="{Binding ElementName=DataGrid, Path=SelectedItems.Count, StringFormat={x:Static resources:Strings.Menu_Nvidia_Editor_Selected}}" />
+                            </Border>
+                        <WrapPanel>
+                            <ui:TextBox x:Name="NewNameTextBox" Width="170" Margin="0,0,8,8" FontFamily="{DynamicResource PhasmaLabelFont}" PlaceholderText="{x:Static resources:Strings.Common_Name}" />
+                            <ui:TextBox x:Name="NewTypeTextBox" Width="100" Margin="0,0,8,8" FontFamily="{DynamicResource PhasmaLabelFont}" Text="{x:Static resources:Strings.Menu_GBSEditor_Token}" PlaceholderText="{x:Static resources:Strings.Menu_GBSEditor_Type}" />
+                            <ui:TextBox x:Name="NewValueTextBox" Width="140" Margin="0,0,8,8" FontFamily="{DynamicResource PhasmaLabelFont}" PlaceholderText="{x:Static resources:Strings.Common_Value}" />
+                            <Button Margin="0,0,8,8" Style="{DynamicResource PhasmaAccentButton}" Click="AddButton_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Add24" FontSize="14" Margin="0,0,7,0" />
+                                    <TextBlock Text="{x:Static resources:Strings.Menu_GBSEditor_AddNew}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Margin="0,0,0,8" Click="DeleteButton_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Delete24" FontSize="14" Margin="0,0,7,0" />
+                                    <TextBlock Text="{x:Static resources:Strings.Menu_GBSEditor_DeleteSelected}" />
+                                </StackPanel>
+                                <Button.Style>
+                                    <Style TargetType="{x:Type Button}" BasedOn="{StaticResource PhasmaGhostButton}">
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter Property="Foreground" Value="{DynamicResource PhasmaBadBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ElementName=DataGrid, Path=SelectedItems.Count}" Value="0">
+                                                <Setter Property="IsEnabled" Value="False" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </WrapPanel>
+                        </DockPanel>
+
+                        <DataGrid controls:ScrollBubbling.Enabled="True" Name="DataGrid" Height="400" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" Margin="0,6,0,0" FontFamily="{DynamicResource PhasmaLabelFont}" FontSize="12.5" HeadersVisibility="Column" GridLinesVisibility="Horizontal" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CellEditEnding="DataGrid_CellEditEnding" CanUserReorderColumns="False">
+                            <DataGrid.Style>
+                                <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="BorderThickness" Value="0" />
+                                </Style>
+                            </DataGrid.Style>
+
+                            <DataGrid.ColumnHeaderStyle>
+                                <Style TargetType="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+                                    <Setter Property="FontFamily" Value="{DynamicResource PhasmaMono}" />
+                                    <Setter Property="FontSize" Value="11" />
+                                    <Setter Property="FontWeight" Value="Medium" />
+                                    <Setter Property="Height" Value="36" />
+                                    <Setter Property="ContentTemplate">
+                                        <Setter.Value>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Converter={StaticResource PhasmaUpper}}" />
+                                            </DataTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Setter Property="Padding" Value="8,0,8,0" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource PhasmaStrokeBrush}" />
+                                    <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                </Style>
+                            </DataGrid.ColumnHeaderStyle>
+
+                            <DataGrid.CellStyle>
+                                <Style TargetType="DataGridCell">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                            <Setter Property="Background" Value="{DynamicResource PhasmaAccentSoftBrush}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                    <Setter Property="Height" Value="40" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="DataGridCell">
+                                                <Border Background="{TemplateBinding Background}" Padding="6,0,6,0">
+                                                    <ContentPresenter VerticalAlignment="Center" />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </DataGrid.CellStyle>
+
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{x:Static resources:Strings.Common_Name}" Binding="{Binding Name}" Width="2*" />
+                                <DataGridTextColumn Header="{x:Static resources:Strings.Menu_GBSEditor_Type}" Binding="{Binding Type}" Width="Auto" />
+                                <DataGridTextColumn Header="{x:Static resources:Strings.Common_Value}" Binding="{Binding Value}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </controls:SettingsCard>
+            </TabItem>
+        </TabControl>
+    </StackPanel>
+</ui:UiPage>

@@ -36,7 +36,10 @@ namespace PhasmaStrap.UI.ViewModels.Bootstrapper
 
             _aero = aero;
 
-            WindowBackdropType = aero ? BackgroundType.Aero : BackgroundType.Acrylic;
+            // Mica is skipped quietly where Windows lacks it; Acrylic throws below build 22523
+            WindowBackdropType = aero ? BackgroundType.Aero
+                : Elements.Base.WpfUiWindow.AcrylicSupported ? BackgroundType.Acrylic
+                : BackgroundType.Mica;
 
             if (aero)
             {

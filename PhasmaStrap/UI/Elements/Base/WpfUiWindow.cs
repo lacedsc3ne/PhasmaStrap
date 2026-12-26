@@ -369,12 +369,21 @@ namespace PhasmaStrap.UI.Elements.Base
             UpdateBackdrop();
         }
 
-        private static Wpf.Ui.Appearance.BackgroundType ResolveBackdropType(Enums.BackdropStyle style) => style switch
+        // wpfui throws if Acrylic is set below this build on a window without AllowsTransparency
+        public static bool AcrylicSupported => Environment.OSVersion.Version.Build >= 22523;
+
+        private static bool MicaSupported => Environment.OSVersion.Version.Build >= 22000;
+
+        private static Wpf.Ui.Appearance.BackgroundType ResolveBackdropType(Enums.BackdropStyle style)
         {
-            Enums.BackdropStyle.Mica => Wpf.Ui.Appearance.BackgroundType.Mica,
-            Enums.BackdropStyle.Acrylic => Wpf.Ui.Appearance.BackgroundType.Acrylic,
-            Enums.BackdropStyle.None => Wpf.Ui.Appearance.BackgroundType.None,
-            _ => Wpf.Ui.Appearance.BackgroundType.Acrylic
-        };
+            // None gives the window a solid background, so Windows 10 never shows a see-through tint over nothing
+            if (style == Enums.BackdropStyle.None || !MicaSupported)
+                return Wpf.Ui.Appearance.BackgroundType.None;
+
+            if (style == Enums.BackdropStyle.Mica || !AcrylicSupported)
+                return Wpf.Ui.Appearance.BackgroundType.Mica;
+
+            return Wpf.Ui.Appearance.BackgroundType.Acrylic;
+        }
     }
 }

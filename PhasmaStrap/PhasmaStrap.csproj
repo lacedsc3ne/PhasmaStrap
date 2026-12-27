@@ -7,8 +7,8 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>True</UseWindowsForms>
     <ApplicationIcon>PhasmaStrap.ico</ApplicationIcon>
-    <Version>2.23.3</Version>
-    <FileVersion>2.23.3</FileVersion>
+    <Version>2.24.0</Version>
+    <FileVersion>2.24.0</FileVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
@@ -76,14 +76,7 @@
     <EmbeddedResource Include="Resources\CustomBootstrapperTemplate_Blank.xml" />
     <EmbeddedResource Include="Resources\CustomBootstrapperTemplate_Simple.xml" />
     <EmbeddedResource Include="Resources\PhasmaStrapStudio.luau" />
-    <EmbeddedResource Include="Resources\Icon2008.ico" />
-    <EmbeddedResource Include="Resources\Icon2011.ico" />
-    <EmbeddedResource Include="Resources\Icon2017.ico" />
-    <EmbeddedResource Include="Resources\Icon2019.ico" />
-    <EmbeddedResource Include="Resources\Icon2022.ico" />
     <EmbeddedResource Include="Resources\IconPhasmaStrap.ico" />
-    <EmbeddedResource Include="Resources\IconEarly2015.ico" />
-    <EmbeddedResource Include="Resources\IconLate2015.ico" />
     <EmbeddedResource Include="Resources\Mods\Cursor\From2006\ArrowCursor.png" />
     <EmbeddedResource Include="Resources\Mods\Cursor\From2006\ArrowFarCursor.png" />
     <EmbeddedResource Include="Resources\Mods\Cursor\From2013\ArrowCursor.png" />

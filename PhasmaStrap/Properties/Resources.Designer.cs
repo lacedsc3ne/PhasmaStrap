@@ -71,69 +71,6 @@ namespace PhasmaStrap.Properties {
             }
         }
 
-        internal static System.Drawing.Icon Icon2008
-        {
-            get
-            {
-                object obj = ResourceManager.GetObject("Icon2008", resourceCulture);
-                return ((System.Drawing.Icon)(obj));
-            }
-        }
-
-        internal static System.Drawing.Icon Icon2011
-        {
-            get
-            {
-                object obj = ResourceManager.GetObject("Icon2011", resourceCulture);
-                return ((System.Drawing.Icon)(obj));
-            }
-        }
-
-        internal static System.Drawing.Icon IconEarly2015
-        {
-            get
-            {
-                object obj = ResourceManager.GetObject("IconEarly2015", resourceCulture);
-                return ((System.Drawing.Icon)(obj));
-            }
-        }
-
-        internal static System.Drawing.Icon IconLate2015
-        {
-            get
-            {
-                object obj = ResourceManager.GetObject("IconLate2015", resourceCulture);
-                return ((System.Drawing.Icon)(obj));
-            }
-        }
-
-        internal static System.Drawing.Icon Icon2017
-        {
-            get
-            {
-                object obj = ResourceManager.GetObject("Icon2017", resourceCulture);
-                return ((System.Drawing.Icon)(obj));
-            }
-        }
-
-        internal static System.Drawing.Icon Icon2019
-        {
-            get
-            {
-                object obj = ResourceManager.GetObject("Icon2019", resourceCulture);
-                return ((System.Drawing.Icon)(obj));
-            }
-        }
-
-        internal static System.Drawing.Icon Icon2022
-        {
-            get
-            {
-                object obj = ResourceManager.GetObject("Icon2022", resourceCulture);
-                return ((System.Drawing.Icon)(obj));
-            }
-        }
-
         internal static System.Drawing.Icon IconPhasmaStrapClassic
         {
             get

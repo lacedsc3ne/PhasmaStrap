@@ -7,13 +7,6 @@ namespace PhasmaStrap.Extensions
         public static IReadOnlyCollection<BootstrapperIcon> Selections => new BootstrapperIcon[]
         {
             BootstrapperIcon.IconPhasmaStrap,
-            BootstrapperIcon.Icon2022,
-            BootstrapperIcon.Icon2019,
-            BootstrapperIcon.Icon2017,
-            BootstrapperIcon.IconLate2015,
-            BootstrapperIcon.IconEarly2015,
-            BootstrapperIcon.Icon2011,
-            BootstrapperIcon.Icon2008,
             BootstrapperIcon.IconPhasmaStrapClassic,
             BootstrapperIcon.IconCustom
         };
@@ -50,13 +43,6 @@ namespace PhasmaStrap.Extensions
             return icon switch
             {
                 BootstrapperIcon.IconPhasmaStrap => Properties.Resources.IconPhasmaStrap,
-                BootstrapperIcon.Icon2008 => Properties.Resources.Icon2008,
-                BootstrapperIcon.Icon2011 => Properties.Resources.Icon2011,
-                BootstrapperIcon.IconEarly2015 => Properties.Resources.IconEarly2015,
-                BootstrapperIcon.IconLate2015 => Properties.Resources.IconLate2015,
-                BootstrapperIcon.Icon2017 => Properties.Resources.Icon2017,
-                BootstrapperIcon.Icon2019 => Properties.Resources.Icon2019,
-                BootstrapperIcon.Icon2022 => Properties.Resources.Icon2022,
                 BootstrapperIcon.IconPhasmaStrapClassic => Properties.Resources.IconPhasmaStrapClassic,
                 _ => Properties.Resources.IconPhasmaStrap
             };

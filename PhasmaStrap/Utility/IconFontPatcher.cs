@@ -47,10 +47,11 @@ namespace PhasmaStrap.Utility
 
         private static bool IsOpaque(int argb) => ((argb >> 24) & 0xFF) >= 128;
 
-        private static bool IsRed(int argb)
+        private static bool IsColoured(int argb)
         {
             int r = (argb >> 16) & 0xFF, g = (argb >> 8) & 0xFF, b = argb & 0xFF;
-            return r > 70 && r > g * 1.5 + 10 && r > b * 1.5 + 10;
+            int max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
+            return max > 70 && max > min * 1.5 + 10;
         }
 
         private static double Luminance(int argb) =>
@@ -62,7 +63,7 @@ namespace PhasmaStrap.Utility
             return TraceMask(pixels.Select(IsOpaque).ToArray(), w, h, (double)image.Width / w, (double)image.Height / h, tolerance);
         }
 
-        public static List<ColorLayer> TraceColorLayers(Bitmap image, int greyBands = 4, int redBands = 2, double tolerance = 1.1)
+        public static List<ColorLayer> TraceColorLayers(Bitmap image, int greyBands = 4, int colouredBands = 2, double tolerance = 1.1)
         {
             int[] pixels = Rasterize(image, out int w, out int h);
             double scaleX = (double)image.Width / w, scaleY = (double)image.Height / h;
@@ -106,8 +107,8 @@ namespace PhasmaStrap.Utility
                 }
             }
 
-            AddFamily(p => !IsRed(p), greyBands, wholeSilhouetteFirst: true);
-            AddFamily(IsRed, redBands, wholeSilhouetteFirst: false);
+            AddFamily(p => !IsColoured(p), greyBands, wholeSilhouetteFirst: true);
+            AddFamily(IsColoured, colouredBands, wholeSilhouetteFirst: false);
 
             return layers;
         }

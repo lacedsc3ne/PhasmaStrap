@@ -7,7 +7,12 @@ namespace PhasmaStrap.Models.Persistable
     public class Settings
     {
         public BootstrapperStyle BootstrapperStyle { get; set; } = BootstrapperStyle.FluentDialog;
-        public BootstrapperIcon BootstrapperIcon { get; set; } = BootstrapperIcon.IconPhasmaStrap;
+        private BootstrapperIcon _bootstrapperIcon = BootstrapperIcon.IconPhasmaStrap;
+        public BootstrapperIcon BootstrapperIcon
+        {
+            get => _bootstrapperIcon;
+            set => _bootstrapperIcon = value is BootstrapperIcon.IconCustom or BootstrapperIcon.IconPhasmaStrapClassic ? value : BootstrapperIcon.IconPhasmaStrap;
+        }
         public string BootstrapperTitle { get; set; } = App.ProjectName;
         public string BootstrapperIconCustomLocation { get; set; } = "";
         public Theme Theme { get; set; } = Theme.Default;

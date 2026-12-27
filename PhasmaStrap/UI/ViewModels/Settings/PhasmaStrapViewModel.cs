@@ -162,7 +162,7 @@ namespace PhasmaStrap.UI.ViewModels.Settings
             if (newer)
             {
                 UpdateHeadline = $"Version {latest.TagName.TrimStart('v', 'V')} is out";
-                UpdateDetail = $"You are on {App.Version}{(released.Length > 0 ? $", it was {released}" : "")}.{(App.Settings.Prop.CheckForUpdates ? " It installs the next time you launch Roblox." : "")}";
+                UpdateDetail = $"You are on {App.Version}{(released.Length > 0 ? $", it was {released}" : "")}.{(App.Settings.Prop.CheckForUpdates ? " It downloads by itself and installs when you close PhasmaStrap." : "")}";
             }
             else
             {

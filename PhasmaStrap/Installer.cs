@@ -435,7 +435,7 @@ namespace PhasmaStrap
 
         private static bool ReplaceApplication(string LOG_IDENT)
         {
-            for (int i = 1; i <= 6; i++)
+            for (int i = 1; i <= 3; i++)
             {
                 try
                 {
@@ -606,8 +606,13 @@ namespace PhasmaStrap
                     return;
                 }
 
+                bool restartBackground = Utility.BackgroundWatcher.StopForUpgrade();
+
                 if (!ReplaceApplication(LOG_IDENT))
                 {
+                    if (restartBackground)
+                        Utility.BackgroundWatcher.StartInstalled();
+
                     UpgradeFailed(currentVer);
                     return;
                 }

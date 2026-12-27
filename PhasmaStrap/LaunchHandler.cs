@@ -575,6 +575,8 @@ namespace PhasmaStrap
 
                     if (App.Settings.Prop.CleanerOptions != Enums.CleanerOptions.Never)
                         Cleaner.DoCleaning();
+
+                    Utility.AppUpdater.CheckNow(TimeSpan.FromMinutes(3));
                 }
                 catch (Exception ex)
                 {

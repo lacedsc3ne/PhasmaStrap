@@ -1400,41 +1400,7 @@ namespace PhasmaStrap
 
                 File.Copy(Paths.Process, downloadLocation, true);
 #else
-                var asset = releaseInfo.Assets!.FirstOrDefault(a => a.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-                    ?? throw new InvalidDataException($"Release {releaseInfo.TagName} has no .exe to download");
-
-                string downloadLocation = Path.Combine(Paths.TempUpdates, asset.Name);
-
-                Directory.CreateDirectory(Paths.TempUpdates);
-
-                if (File.Exists(downloadLocation) && !IsCompleteDownload(downloadLocation, asset))
-                {
-                    App.Logger.WriteLine(LOG_IDENT, $"Discarding an incomplete earlier download of {asset.Name}");
-                    File.Delete(downloadLocation);
-                }
-
-                if (!File.Exists(downloadLocation))
-                {
-                    App.Logger.WriteLine(LOG_IDENT, $"Downloading {releaseInfo.TagName} ({asset.Size / 1024 / 1024} MB)...");
-
-                    string partial = downloadLocation + ".part";
-
-                    using (var response = await App.HttpClient.GetAsync(asset.BrowserDownloadUrl, HttpCompletionOption.ResponseHeadersRead))
-                    {
-                        response.EnsureSuccessStatusCode();
-
-                        await using var fileStream = new FileStream(partial, FileMode.Create, FileAccess.Write);
-                        await response.Content.CopyToAsync(fileStream);
-                    }
-
-                    if (!IsCompleteDownload(partial, asset))
-                    {
-                        File.Delete(partial);
-                        throw new InvalidDataException($"The download of {asset.Name} was incomplete or corrupted");
-                    }
-
-                    File.Move(partial, downloadLocation, true);
-                }
+                string downloadLocation = await Utility.AppUpdater.DownloadAsync(releaseInfo);
 #endif
 
                 App.Logger.WriteLine(LOG_IDENT, $"Starting {version}...");
@@ -1444,10 +1410,13 @@ namespace PhasmaStrap
                     FileName = downloadLocation,
                 };
 
-                startInfo.ArgumentList.Add("-upgrade");
+                if (!App.LaunchSettings.MenuFlag.Active && !App.LaunchSettings.LinkFlag.Active)
+                {
+                    foreach (string arg in App.LaunchSettings.Args)
+                        startInfo.ArgumentList.Add(arg);
+                }
 
-                foreach (string arg in App.LaunchSettings.Args)
-                    startInfo.ArgumentList.Add(arg);
+                startInfo.ArgumentList.Add("-upgrade");
 
                 if (_launchMode == LaunchMode.Player && !startInfo.ArgumentList.Contains("-player"))
                     startInfo.ArgumentList.Add("-player");
@@ -1456,6 +1425,7 @@ namespace PhasmaStrap
 
                 App.Settings.Save();
 
+                Utility.AppUpdater.HandOver();
                 Process.Start(startInfo);
 
                 _updaterLock = updaterLock;
@@ -1480,22 +1450,6 @@ namespace PhasmaStrap
             return false;
         }
 
-        private static bool IsCompleteDownload(string path, GithubReleaseAsset asset)
-        {
-            var info = new FileInfo(path);
-            if (!info.Exists || info.Length == 0 || (asset.Size > 0 && info.Length != asset.Size))
-                return false;
-
-            if (asset.Digest is { } digest && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
-            {
-                using var stream = File.OpenRead(path);
-                using var sha = System.Security.Cryptography.SHA256.Create();
-                string hash = Convert.ToHexString(sha.ComputeHash(stream));
-                return string.Equals(hash, digest["sha256:".Length..], StringComparison.OrdinalIgnoreCase);
-            }
-
-            return true;
-        }
         #endregion
 
         #region Roblox Install

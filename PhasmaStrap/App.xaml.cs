@@ -685,6 +685,12 @@ namespace PhasmaStrap
 
                 Settings.Load();
 
+                if (Utility.AppUpdater.InstallOnLaunch())
+                {
+                    Terminate();
+                    return;
+                }
+
                 if (Settings.Prop.ThemeLookVersion < 1)
                 {
                     Settings.Prop.ThemePanelOpacity = 1.0;
@@ -852,6 +858,9 @@ namespace PhasmaStrap
                     Installer.HandleUpgrade();
 
                 Utility.BackgroundWatcher.StartIfWanted();
+
+                if (ProcessKeepsRunning() && !LaunchSettings.WatcherFlag.Active && !LaunchSettings.BackgroundFlag.Active)
+                    Utility.AppUpdater.StartChecking();
 
                 Utility.SettingsHotReload.Start();
 

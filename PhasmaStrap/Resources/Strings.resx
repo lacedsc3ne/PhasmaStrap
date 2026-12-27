@@ -447,7 +447,7 @@ Would you like to upgrade your currently installed version?</value>
     <value>Appearance</value>
   </data>
   <data name="Menu.Behaviour.AutoUpdate.Description" xml:space="preserve">
-    <value>PhasmaStrap will automatically check and update itself when launching Roblox.</value>
+    <value>New versions download by themselves and install when you open or close PhasmaStrap, or when Roblox closes.</value>
   </data>
   <data name="Menu.Behaviour.AutoUpdate.Title" xml:space="preserve">
     <value>Automatically update PhasmaStrap</value>

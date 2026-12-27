@@ -158,12 +158,31 @@ namespace PhasmaStrap.Utility
                 }
 
                 App.Logger.WriteLine(LOG_IDENT, "Starting the background watcher");
-                using Process? started = Process.Start(Paths.Application, "-background");
+                StartInstalled();
             }
             catch (Exception ex)
             {
                 App.Logger.WriteLine(LOG_IDENT, $"Could not start the background watcher: {ex.Message}");
             }
+        }
+
+        public static void StartInstalled()
+        {
+            using Process? started = Process.Start(Paths.Application, "-background");
+        }
+
+        public static bool StopForUpgrade()
+        {
+            if (!IsHeld(MutexName))
+                return false;
+
+            App.Logger.WriteLine(LOG_IDENT, "Restarting the background watcher so it runs the new version");
+            RequestStop();
+
+            for (int i = 0; i < 50 && IsHeld(MutexName); i++)
+                Thread.Sleep(100);
+
+            return true;
         }
 
         public static void RequestStop()

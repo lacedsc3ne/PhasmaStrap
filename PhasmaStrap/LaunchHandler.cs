@@ -52,15 +52,10 @@ namespace PhasmaStrap
                 App.Logger.WriteLine(LOG_IDENT, "Switching account");
                 LaunchAccountSwitch(App.LaunchSettings.SwitchAccountFlag.Data);
             }
-            else if (App.LaunchSettings.GuardFlag.Active)
+            else if (App.LaunchSettings.BackgroundFlag.Active)
             {
-                App.Logger.WriteLine(LOG_IDENT, "Starting the account guard");
-                Utility.AccountGuard.RunBackground();
-            }
-            else if (App.LaunchSettings.PartyFlag.Active)
-            {
-                App.Logger.WriteLine(LOG_IDENT, "Starting the party watcher");
-                Utility.PartyBackground.RunBackground();
+                App.Logger.WriteLine(LOG_IDENT, "Starting the background watcher");
+                Utility.BackgroundWatcher.Run();
             }
             else if (App.LaunchSettings.DiscordJoinFlag.Active)
             {
@@ -554,7 +549,7 @@ namespace PhasmaStrap
         {
             const string LOG_IDENT = "LaunchHandler::LaunchWatcher";
 
-            Utility.ProcessName.Set("PhasmaStrap Watcher");
+            Utility.ProcessName.Set("PhasmaStrap Game Watcher (closes with Roblox)");
             Utility.MemoryReport.Track("replay buffer", () => Utility.MemoryComStream.BytesInUse);
             Utility.MemoryReport.Track("replay spare", () => Utility.MemoryComStream.BytesSpare);
             Utility.MemoryReport.Start(trimWhenIdle: false);

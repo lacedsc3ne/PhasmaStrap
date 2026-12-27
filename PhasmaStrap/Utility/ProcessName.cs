@@ -15,20 +15,27 @@ namespace PhasmaStrap.Utility
         private const int WS_EX_NOACTIVATE = 0x08000000;
 
         private static System.Windows.Window? _nameplate;
+        private static string _title = "";
 
-        private static void NameIfUntitled(System.Windows.Window? window, string title)
+        private static void NameIfUntitled(System.Windows.Window? window)
         {
             if (window is not null && string.IsNullOrEmpty(window.Title))
-                window.Title = title;
+                window.Title = _title;
         }
 
         public static void Set(string title)
         {
-            if (_nameplate is not null)
-                return;
+            _title = title;
 
             try
             {
+                if (_nameplate is not null)
+                {
+                    App.Current.Dispatcher.Invoke(() => _nameplate.Title = title);
+                    App.Logger.WriteLine(LOG_IDENT, $"This process now shows as \"{title}\"");
+                    return;
+                }
+
                 App.Current.Dispatcher.Invoke(() =>
                 {
                     _nameplate = new System.Windows.Window
@@ -56,10 +63,10 @@ namespace PhasmaStrap.Utility
                     System.Windows.EventManager.RegisterClassHandler(
                         typeof(System.Windows.Window),
                         System.Windows.FrameworkElement.LoadedEvent,
-                        new System.Windows.RoutedEventHandler((sender, _) => NameIfUntitled(sender as System.Windows.Window, title)));
+                        new System.Windows.RoutedEventHandler((sender, _) => NameIfUntitled(sender as System.Windows.Window)));
 
                     foreach (System.Windows.Window open in App.Current.Windows)
-                        NameIfUntitled(open, title);
+                        NameIfUntitled(open);
                 });
 
                 App.Logger.WriteLine(LOG_IDENT, $"This process shows as \"{title}\"");

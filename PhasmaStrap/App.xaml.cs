@@ -348,7 +348,7 @@ namespace PhasmaStrap
             if (LaunchSettings.UninstallFlag.Active || LaunchSettings.SwitchAccountFlag.Active)
                 return false;
 
-            if (LaunchSettings.GuardFlag.Active || LaunchSettings.PartyFlag.Active)
+            if (LaunchSettings.BackgroundFlag.Active)
                 return true;
 
             if (LaunchSettings.DiscordJoinFlag.Active || LaunchSettings.EditClipFlag.Active)
@@ -808,16 +808,6 @@ namespace PhasmaStrap
 
                 try
                 {
-                    if (Settings.Prop.PartyEnabled)
-                        Utility.PartyBackground.StartIfWanted();
-                }
-                catch (Exception ex)
-                {
-                    Logger.WriteLine(LOG_IDENT, $"Party watcher startup failed: {ex.Message}");
-                }
-
-                try
-                {
                     Utility.AccountNotices.Start();
                 }
                 catch (Exception ex)
@@ -860,6 +850,8 @@ namespace PhasmaStrap
 
                 if (!LaunchSettings.BypassUpdateCheck)
                     Installer.HandleUpgrade();
+
+                Utility.BackgroundWatcher.StartIfWanted();
 
                 Utility.SettingsHotReload.Start();
 

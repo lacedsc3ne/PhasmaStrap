@@ -8,7 +8,7 @@
         xmlns:base="clr-namespace:PhasmaStrap.UI.Elements.Base"
         xmlns:resources="clr-namespace:PhasmaStrap.Resources"
         mc:Ignorable="d"
-        Title="PhasmaStrap Watcher"
+        Title="PhasmaStrap Game Watcher"
         MinWidth="0"
         MinHeight="0"
         Width="0"

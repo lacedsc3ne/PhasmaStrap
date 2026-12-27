@@ -268,6 +268,9 @@ namespace PhasmaStrap
 
             var cleanupSequence = new List<Action>
             {
+                Utility.BackgroundWatcher.RemoveStartup,
+                Utility.BackgroundWatcher.RequestStop,
+
                 () =>
                 {
                     foreach (var file in Directory.GetFiles(Paths.Desktop).Where(x => x.EndsWith("lnk")))

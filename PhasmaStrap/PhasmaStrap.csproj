@@ -13,7 +13,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>PhasmaStrap</Product>
-    <AssemblyTitle>PhasmaStrap, a launcher and settings manager for Roblox</AssemblyTitle>
+    <AssemblyTitle>PhasmaStrap for Roblox</AssemblyTitle>
     <Description>Installs, updates and launches Roblox with your own settings, mods and FastFlags.</Description>
     <Authors>lacedsc3ne</Authors>
     <Company>lacedsc3ne</Company>

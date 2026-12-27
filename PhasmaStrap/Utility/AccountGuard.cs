@@ -37,7 +37,7 @@ namespace PhasmaStrap.Utility
     public static class AccountGuard
     {
         private const string LOG_IDENT = "AccountGuard";
-        private const string RunValueName = "PhasmaStrapAccountGuard";
+        public const string MutexName = @"Local\PhasmaStrapAccountGuard";
 
         private static readonly object _lock = new();
 
@@ -468,43 +468,6 @@ namespace PhasmaStrap.Utility
 
         public static bool BackgroundWanted => App.Settings.Prop.AccountGuardEnabled && App.Settings.Prop.AccountGuardBackground;
 
-        public static void ApplyStartup()
-        {
-            try
-            {
-                using RegistryKey key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
-
-                if (BackgroundWanted)
-                    key.SetValue(RunValueName, $"\"{Paths.Application}\" -guard");
-                else if (key.GetValue(RunValueName) is not null)
-                    key.DeleteValue(RunValueName, false);
-            }
-            catch (Exception ex)
-            {
-                App.Logger.WriteLine(LOG_IDENT, $"Could not update the start-up entry: {ex.Message}");
-            }
-        }
-
-        public static void StartBackgroundIfWanted()
-        {
-            if (!BackgroundWanted)
-                return;
-
-            try
-            {
-                using var running = new Mutex(false, @"Local\PhasmaStrapAccountGuard", out bool createdNew);
-                if (createdNew)
-                {
-                    App.Logger.WriteLine(LOG_IDENT, "Starting the background guard");
-                    Process.Start(Paths.Application, "-guard");
-                }
-            }
-            catch (Exception ex)
-            {
-                App.Logger.WriteLine(LOG_IDENT, $"Could not start the background guard: {ex.Message}");
-            }
-        }
-
         private static bool RobloxRunning()
         {
             Process[] processes = Process.GetProcesses();
@@ -587,56 +550,66 @@ namespace PhasmaStrap.Utility
         }
 
         private static Mutex? _guardMutex;
+        private static CancellationTokenSource? _guardStop;
 
-        public static void RunBackground()
+        public static bool BackgroundRunning => _guardMutex is not null;
+
+        public static void SyncBackground()
         {
-            _guardMutex = new Mutex(true, @"Local\PhasmaStrapAccountGuard", out bool createdNew);
-            if (!createdNew)
+            if (!BackgroundWanted)
             {
-                App.Logger.WriteLine(LOG_IDENT, "The guard is already running");
-                App.Terminate();
+                StopBackground();
                 return;
             }
 
+            if (BackgroundRunning)
+                return;
+
+            var mutex = new Mutex(false, MutexName, out bool createdNew);
+
+            if (!createdNew)
+            {
+                mutex.Dispose();
+                return;
+            }
+
+            _guardMutex = mutex;
             App.Logger.WriteLine(LOG_IDENT, "Background guard started");
 
-            ProcessName.Set("PhasmaStrap Account Guard");
-            MemoryReport.Start(trimWhenIdle: true);
-
             var stop = new CancellationTokenSource();
+            _guardStop = stop;
 
             var watcher = new Thread(() => WatchSignInFile(stop.Token)) { IsBackground = true, Name = "AccountGuard.SignInFile" };
             watcher.Start();
 
             Task.Run(async () =>
             {
-                DateTime nextScan = DateTime.MinValue;
-
                 while (!stop.IsCancellationRequested)
                 {
+                    ScanAndNotify();
+
                     try
                     {
-                        if (!BackgroundWanted)
-                            break;
-
-                        if (DateTime.UtcNow >= nextScan)
-                        {
-                            ScanAndNotify();
-                            nextScan = DateTime.UtcNow.AddMinutes(5);
-                        }
+                        await Task.Delay(TimeSpan.FromMinutes(5), stop.Token);
                     }
-                    catch (Exception ex)
+                    catch (OperationCanceledException)
                     {
-                        App.Logger.WriteLine(LOG_IDENT, $"Guard loop: {ex.Message}");
+                        return;
                     }
-
-                    await Task.Delay(TimeSpan.FromSeconds(30));
                 }
-
-                App.Logger.WriteLine(LOG_IDENT, "Background guard turned off - exiting");
-                stop.Cancel();
-                App.Current.Dispatcher.Invoke(() => App.Terminate());
             });
+        }
+
+        public static void StopBackground()
+        {
+            if (!BackgroundRunning)
+                return;
+
+            App.Logger.WriteLine(LOG_IDENT, "Background guard turned off");
+            _guardStop?.Cancel();
+            _guardStop = null;
+            _guardMutex?.Dispose();
+            _guardMutex = null;
         }
 
         private static void WatchSignInFile(CancellationToken stop)

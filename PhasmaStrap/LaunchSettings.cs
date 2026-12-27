@@ -50,8 +50,7 @@ namespace PhasmaStrap
 
         public LaunchFlag DiscordJoinFlag           { get; } = new("discordjoin");
 
-        public LaunchFlag GuardFlag                 { get; } = new("guard");
-        public LaunchFlag PartyFlag                 { get; } = new("party");
+        public LaunchFlag BackgroundFlag            { get; } = new("background,guard,party");
 
         public LaunchFlag WriteProxyHostsFlag       { get; } = new("writeproxyhosts");
 

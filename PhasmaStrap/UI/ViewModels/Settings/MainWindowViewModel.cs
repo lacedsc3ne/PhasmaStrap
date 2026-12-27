@@ -57,8 +57,8 @@ namespace PhasmaStrap.UI.ViewModels.Settings
             App.FastFlags.Save();
             App.FlagProfiles.Save();
 
-            PhasmaStrap.Utility.AccountGuard.ApplyStartup();
-            PhasmaStrap.Utility.AccountGuard.StartBackgroundIfWanted();
+            PhasmaStrap.Utility.BackgroundWatcher.ApplyStartup();
+            PhasmaStrap.Utility.BackgroundWatcher.StartIfWanted();
 
             foreach (var pair in App.PendingSettingTasks)
             {

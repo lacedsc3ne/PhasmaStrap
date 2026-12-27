@@ -77,10 +77,10 @@ namespace PhasmaStrap.UI.ViewModels.Settings
                 App.Settings.Prop.PartyEnabled = value;
                 App.Settings.SaveFields(nameof(App.Settings.Prop.PartyEnabled));
 
-                PartyBackground.ApplyStartup();
+                BackgroundWatcher.ApplyStartup();
 
                 if (value)
-                    PartyBackground.StartIfWanted();
+                    BackgroundWatcher.StartIfWanted();
 
                 OnPropertyChanged(nameof(PartyEnabled));
                 OnPropertyChanged(nameof(Status));
@@ -95,10 +95,10 @@ namespace PhasmaStrap.UI.ViewModels.Settings
                 App.Settings.Prop.PartyBackgroundEnabled = value;
                 App.Settings.SaveFields(nameof(App.Settings.Prop.PartyBackgroundEnabled));
 
-                PartyBackground.ApplyStartup();
+                BackgroundWatcher.ApplyStartup();
 
                 if (value)
-                    PartyBackground.StartIfWanted();
+                    BackgroundWatcher.StartIfWanted();
 
                 OnPropertyChanged(nameof(PartyBackgroundEnabled));
             }

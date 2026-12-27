@@ -1,49 +1,13 @@
-﻿using Microsoft.Win32;
-
-namespace PhasmaStrap.Utility
+﻿namespace PhasmaStrap.Utility
 {
     public static class PartyBackground
     {
         private const string LOG_IDENT = "PartyBackground";
-        private const string RunValueName = "PhasmaStrapParty";
-        private const string MutexName = @"Local\PhasmaStrapParty";
+        public const string MutexName = @"Local\PhasmaStrapParty";
 
         public static bool Wanted => App.Settings.Prop.PartyEnabled && App.Settings.Prop.PartyBackgroundEnabled;
 
-        public static void ApplyStartup()
-        {
-            try
-            {
-                using RegistryKey key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
-
-                if (Wanted)
-                    key.SetValue(RunValueName, $"\"{Paths.Application}\" -party");
-                else if (key.GetValue(RunValueName) is not null)
-                    key.DeleteValue(RunValueName, false);
-            }
-            catch (Exception ex)
-            {
-                App.Logger.WriteLine(LOG_IDENT, $"Could not update the start-up entry: {ex.Message}");
-            }
-        }
-
-        public static void StartIfWanted()
-        {
-            if (!Wanted)
-                return;
-
-            try
-            {
-                using var running = new Mutex(false, MutexName, out bool createdNew);
-
-                if (createdNew)
-                    Process.Start(Paths.Application, "-party");
-            }
-            catch (Exception ex)
-            {
-                App.Logger.WriteLine(LOG_IDENT, $"Could not start the party watcher: {ex.Message}");
-            }
-        }
+        public static bool Running => _mutex is not null;
 
         public static bool OwnsPartyHere()
         {
@@ -67,33 +31,40 @@ namespace PhasmaStrap.Utility
         }
 
         private static Mutex? _mutex;
-        public static void RunBackground()
-        {
-            _mutex = new Mutex(true, MutexName, out bool createdNew);
 
-            if (!createdNew)
+        public static void Sync()
+        {
+            if (!Wanted)
             {
-                App.Logger.WriteLine(LOG_IDENT, "The party watcher is already running");
-                App.Terminate();
+                Stop();
                 return;
             }
 
-            App.Logger.WriteLine(LOG_IDENT, "Background party watcher started");
+            if (Running)
+                return;
 
-            ProcessName.Set("PhasmaStrap Party Watcher");
-            MemoryReport.Start(trimWhenIdle: true);
+            var mutex = new Mutex(false, MutexName, out bool createdNew);
 
-            PartyService.Start();
-
-            Task.Run(async () =>
+            if (!createdNew)
             {
-                while (Wanted)
-                    await Task.Delay(TimeSpan.FromSeconds(20));
+                mutex.Dispose();
+                return;
+            }
 
-                App.Logger.WriteLine(LOG_IDENT, "Parties turned off, exiting");
-                PartyService.Stop();
-                App.Current.Dispatcher.Invoke(() => App.Terminate());
-            });
+            _mutex = mutex;
+            App.Logger.WriteLine(LOG_IDENT, "Listening for the party in the background");
+            PartyService.Start();
+        }
+
+        public static void Stop()
+        {
+            if (!Running)
+                return;
+
+            App.Logger.WriteLine(LOG_IDENT, "No longer listening for the party");
+            PartyService.Stop();
+            _mutex?.Dispose();
+            _mutex = null;
         }
     }
 }

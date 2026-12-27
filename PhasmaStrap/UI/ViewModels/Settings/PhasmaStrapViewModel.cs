@@ -60,6 +60,8 @@ namespace PhasmaStrap.UI.ViewModels.Settings
                         WindowsRegistry.RegisterStartup();
                     else
                         WindowsRegistry.UnregisterStartup();
+
+                    PhasmaStrap.Utility.BackgroundWatcher.ApplyStartup();
                 }
                 catch (Exception ex)
                 {

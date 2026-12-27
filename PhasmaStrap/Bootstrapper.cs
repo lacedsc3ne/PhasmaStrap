@@ -1130,6 +1130,46 @@ namespace PhasmaStrap
             if (!Directory.Exists(rbxLogDir))
                 Directory.CreateDirectory(rbxLogDir);
 
+            var logCreatedEvent = new AutoResetEvent(false);
+
+            object claimLock = new();
+
+            // Logs that already exist before we launch, so the poll below only adopts
+            // one this launch actually created.
+            var preExistingLogs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                foreach (string existing in Directory.GetFiles(rbxLogDir, "*.log"))
+                    preExistingLogs.Add(Path.GetFileName(existing));
+            }
+            catch (Exception) { }
+
+            // Claim the first new, non-crash-handler log. Called from both the watcher
+            // event and the polling fallback; the lock keeps it to a single winner.
+            bool TryAdoptLog(string fullPath)
+            {
+                lock (claimLock)
+                {
+                    if (logFileName is not null)
+                        return true;
+
+                    string name = Path.GetFileName(fullPath);
+
+                    if (name.Contains("_CrashHandler", StringComparison.OrdinalIgnoreCase))
+                        return false;
+
+                    if (preExistingLogs.Contains(name))
+                        return false;
+
+                    if (!TryClaimLog(fullPath))
+                        return false;
+
+                    logFileName = fullPath;
+                    logCreatedEvent.Set();
+                    return true;
+                }
+            }
+
             using var logWatcher = new FileSystemWatcher()
             {
                 Path = rbxLogDir,
@@ -1137,27 +1177,10 @@ namespace PhasmaStrap
                 EnableRaisingEvents = true
             };
 
-            var logCreatedEvent = new AutoResetEvent(false);
-
-            object claimLock = new();
-
             logWatcher.Created += (_, e) =>
             {
-                lock (claimLock)
-                {
-                    if (logFileName is not null)
-                        return;
-
-                    if (e.Name is not null && e.Name.Contains("_CrashHandler", StringComparison.OrdinalIgnoreCase))
-                        return;
-
-                    if (!TryClaimLog(e.FullPath))
-                        return;
-
-                    logWatcher.EnableRaisingEvents = false;
-                    logFileName = e.FullPath;
-                    logCreatedEvent.Set();
-                }
+                if (e.Name is not null)
+                    TryAdoptLog(e.FullPath);
             };
 
             try
@@ -1180,10 +1203,38 @@ namespace PhasmaStrap
             if (!IsStudioLaunch)
                 _mutex?.ReleaseAsync();
 
-            logCreatedEvent.WaitOne(TimeSpan.FromSeconds(15));
+            // Wait for the log via the watcher, but poll the folder as a fallback: under
+            // load the watcher can miss the create event, which showed a false "failed to
+            // launch" even though Roblox had started.
+            var logWait = Stopwatch.StartNew();
+            while (logFileName is null && logWait.Elapsed < TimeSpan.FromSeconds(20))
+            {
+                if (logCreatedEvent.WaitOne(TimeSpan.FromMilliseconds(500)))
+                    break;
+
+                try
+                {
+                    foreach (string candidate in Directory.GetFiles(rbxLogDir, "*.log"))
+                    {
+                        if (TryAdoptLog(candidate))
+                            break;
+                    }
+                }
+                catch (Exception) { }
+            }
+
+            logWatcher.EnableRaisingEvents = false;
 
             if (String.IsNullOrEmpty(logFileName))
             {
+                // No log claimed. If Roblox is actually running it launched fine and the log
+                // was just missed, so stay silent rather than reporting a failure.
+                if (Process.GetProcessesByName(App.RobloxPlayerAppName).Length > 0)
+                {
+                    App.Logger.WriteLine(LOG_IDENT, "No log file claimed, but Roblox is running; not showing launch error");
+                    return;
+                }
+
                 App.Logger.WriteLine(LOG_IDENT, "Unable to identify log file");
                 Frontend.ShowPlayerErrorDialog();
                 return;
